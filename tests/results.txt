@@ -1,0 +1,66 @@
+Blood Notebook 0.3.2 | 29 December 2026 | Blood 0.0.25
+Linux, headless Chromium 158.0.8127.0. Other desktop platforms have not been verified.
+History panels tested on 0.3.2. Remaining results from 0.3.0 apply to unchanged cells and controls.
+Timings are single observations during parallel test runs.
+
+Lean 4.12.0 checked examples/Booking.lean. Replacing the strict booking comparison with a non-strict one failed as intended.
+
+Direct Blood engine
+51 starter cells matched expectations. All nine intentionally wrong practice
+answers failed assertions. All nine reference solutions passed. See verification.json.
+The final diagnostic checks the conditional move in Module 9.
+
+PASS cannot_mutate_immutable_borrow
+PASS use_after_move
+PASS service_wiring
+PASS recovered after errors
+PASS use_after_move
+
+Offline browser course tests
+Open to ready (ms) 8847
+158.0.8127.0 opened offline
+Module 1 6 passed
+Module 2 5 passed
+Module 3 5 passed
+Module 4 5 passed
+Module 5 4 passed
+Module 6 5 passed
+Module 7 5 passed
+Module 8 7 passed
+Interactive split checked
+Module 9 9 passed
+Path explorer and practice 9 checked
+No network requests or page errors
+
+Offline browser editing and persistence
+Open to ready (ms) 8771
+158.0.8127.0 opened offline
+Practice checked
+First pair 2837 ms · clean session
+Repeat pair 1776 ms · clean session
+Edited pair 1953 ms · clean session
+Replay, edit and recovery checked
+Stop and restart checked
+Save and open checked
+Open to ready (ms) 3863
+Open to ready (ms) 3910
+Export, offline re-edit and autosave checked
+No network requests or page errors
+
+History panels, search and responsive layout
+History 1 passed
+History 2 passed
+History 3 passed
+History 4 passed
+History 5 passed
+History 6 passed
+History 7 passed
+History 8 passed
+History 9 passed
+Lean proof source and download match
+Haskell, Unison and ZIO search and timestamp checks passed
+Search, blank notebook, offline and mobile checks passed
+
+Edited rule smoke test
+Both safe after edit
+4 bookings after repair and mobile layout passed

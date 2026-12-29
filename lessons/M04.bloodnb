@@ -1,0 +1,133 @@
+{
+  "format": "blood-browser-notebook",
+  "version": 1,
+  "id": "blood-m04-1",
+  "module": 4,
+  "title": "Modeling data",
+  "aim": "Give observations names and units, represent missing values, then build a tree for a mathematical expression.",
+  "cells": [
+    {
+      "id": "m04-1-note",
+      "type": "markdown",
+      "source": "## Name the fields\n\nA tuple gives two values an order. A struct also tells the reader what each value means. The derive attribute supplies a printable representation.\n\n**Predict**  Which number identifies the sensor?"
+    },
+    {
+      "id": "m04-1",
+      "type": "code",
+      "source": "@derive(Copy, Show)\nstruct Reading { sensor: u64, degrees: i64 }\n// %%\nReading { sensor: 7, degrees: -3 }",
+      "why": "Field labels carry meaning at the construction site. The compiler checks each field against its own type.",
+      "task": "Switch the two values. Why is a negative sensor ID rejected?",
+      "expected": "-3"
+    },
+    {
+      "id": "m04-2-note",
+      "type": "markdown",
+      "source": "## Choose a scale\n\nA value tagged Celsius or Fahrenheit preserves the unit alongside the measurement. The tag controls how a later function may interpret the number.\n\n**Predict**  Are the two temperatures below physically equal?"
+    },
+    {
+      "id": "m04-2",
+      "type": "code",
+      "source": "@derive(Copy, Show)\nenum Temperature { Celsius(i64), Fahrenheit(i64) }\n// %%\n(Temperature.Celsius(0), Temperature.Fahrenheit(32))",
+      "why": "These represent the same physical temperature using distinct constructors. The type preserves both the number and the chosen scale.",
+      "task": "Add a Kelvin variant. Decide whether an integer is enough for the conversion.",
+      "expected": "Fahrenheit"
+    },
+    {
+      "id": "m04-3-note",
+      "type": "markdown",
+      "source": "## Borrow a window\n\nA vector owns a sequence. A slice selects a view of its elements. The right endpoint is excluded, so the length is the difference between the endpoints.\n\n**Predict**  Which readings survive the window from 1 to 4?"
+    },
+    {
+      "id": "m04-3",
+      "type": "code",
+      "source": "let readings: Vec<i64> = [-3, 0, 4, 8, 15]\n// %%\nreadings[1..4].to_vec()",
+      "why": "The slice covers indices 1, 2 and 3. Here `.to_vec()` makes a separate vector for display. A helper accepting a slice can read it directly.",
+      "task": "Try a window whose endpoints are identical.",
+      "expected": "[0, 4, 8]"
+    },
+    {
+      "id": "m04-4-note",
+      "type": "markdown",
+      "source": "## Distinguish zero from absence\n\nAn empty window has no first reading. An optional result can express that fact without sacrificing zero as a valid temperature.\n\n**Predict**  What distinguishes the two calls?"
+    },
+    {
+      "id": "m04-4",
+      "type": "code",
+      "source": "fn first(xs: [i64]) -> Option<i64> {\n    if xs.len() == 0 { .None } else { .Some(xs[0]) }\n}\n// %%\n(first(readings[1..2]) is .Some(0), first(readings[1..1]) is .None)",
+      "why": "The first call returns a present zero. The second has no element to read. The guard prevents an out-of-bounds access.",
+      "task": "Compare the first two elements with the last two.",
+      "expected": "(true, true)"
+    },
+    {
+      "id": "m04-5-note",
+      "type": "markdown",
+      "source": "## Lab · Store a formula\n\nA recursive enum represents arbitrarily nested expressions. The variable is a leaf, as is a literal. Addition and multiplication each take two smaller expressions.\n\n**Predict**  What is the outermost operation in (x + 3) × 2?"
+    },
+    {
+      "id": "m04-5",
+      "type": "code",
+      "source": "@derive(Show)\nenum Expr {\n    Num(i64), X,\n    Add(Expr, Expr), Mul(Expr, Expr)\n}\n// %%\nExpr.Mul(.Add(.X, .Num(3)), .Num(2))",
+      "why": "Multiplication is at the root. Its left child holds the addition, so we can substitute different values for x later.",
+      "task": "Build x + (3 × 2). Identify which node changed at the root.",
+      "expected": "Mul"
+    }
+  ],
+  "practice": {
+    "title": "Read the last sample",
+    "prompt": "Return the last element, or `.None` when the slice is empty.",
+    "starter": "fn last(xs: [i64]) -> Option<i64> { .None }",
+    "hint": "The last index is one less than the length. Guard the subtraction.",
+    "solution": "fn last(xs: [i64]) -> Option<i64> {\n    if xs.len() == 0 { .None } else { .Some(xs[xs.len() - 1]) }\n}",
+    "test": "test \"Practice 4\" {\n    assert last([]) is .None\n    assert last([6, 0]) is .Some(0)\n    assert last([-1]) is .Some(-1)\n}",
+    "explain": "A single-element sequence has index zero. A missing value and a present zero stay distinct."
+  },
+  "review": {
+    "question": "What does constructing the tree for `(x + 3) * 2` require?",
+    "options": [
+      "An integer value for x.",
+      "A multiplication node whose left child is an addition.",
+      "A call to the evaluator."
+    ],
+    "correct": 1,
+    "explanation": "The tree records the variable as a symbol. You can build it once and later evaluate it at many different values of x."
+  },
+  "history": {
+    "title": "What can a missing value mean?",
+    "lead": "A sensor reports zero. Another sensor sends nothing. A spreadsheet, a statistical vector and a typed program all need a way to keep the two observations apart.",
+    "steps": [
+      [
+        "1970s",
+        "ML",
+        "Robin Milner and the Edinburgh LCF team",
+        "University of Edinburgh",
+        "https://www.lfcs.inf.ed.ac.uk/people/profiles/Robin_Milner.html",
+        "ML began as a language for building proof tools. Its descendants use named alternatives to describe which shapes a value can take. An absent reading can have its own case.",
+        "https://ocaml.org/history"
+      ],
+      [
+        "Early 1990s",
+        "R",
+        "Ross Ihaka and Robert Gentleman",
+        "University of Auckland",
+        "https://www.stat.auckland.ac.nz/~ihaka/",
+        "R gives a missing observation an explicit marker. Computing a mean requires deciding whether to propagate missingness or omit those entries.",
+        "https://www.auckland.ac.nz/en/science/about-the-faculty/department-of-statistics/statistics-research/statistical-computing.html"
+      ],
+      [
+        "2012 · public introduction",
+        "Julia",
+        "Jeff Bezanson, Stefan Karpinski, Viral B. Shah and Alan Edelman",
+        "Julia project · early development at MIT and elsewhere",
+        "https://julialang.org/blog/2012/02/why-we-created-julia/",
+        "Modern Julia can give a column the element type Union{Missing, Int}. That makes the possibility of a missing observation visible in the column’s type.",
+        "https://julialang.org/governance/"
+      ]
+    ],
+    "example": "R       c(0L, NA_integer_)\nJulia   [0, missing]\nBlood   .Some(0) and .None in Option<i64>",
+    "seconds": 1269,
+    "line": 240,
+    "lesson": 2,
+    "note": "Langton discusses the appeal of constraints and the idea of parsing input into a meaningful representation.",
+    "ask": "Draw two valid trees for the same arithmetic result. What information would you lose if the constructor returned only a number?"
+  }
+}

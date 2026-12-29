@@ -1,0 +1,131 @@
+{
+  "format": "blood-browser-notebook",
+  "version": 1,
+  "id": "blood-m03-1",
+  "module": 3,
+  "title": "Functions, recursion and loops",
+  "aim": "Follow a call through several layers. Compare recursion with an explicit accumulator.",
+  "cells": [
+    {
+      "id": "m03-1-note",
+      "type": "markdown",
+      "source": "## Pass a function\n\nThe parameter `f` describes a computation that takes an integer and returns one. The trailing closure supplies its body.\n\n**Predict**  Will the final answer be 6 or 9?"
+    },
+    {
+      "id": "m03-1",
+      "type": "code",
+      "source": "fn twice(x: i64, f: i64 -> i64) -> i64 {\n    f(f(x))\n}\n// %%\ntwice(1) { x => x + 4 }",
+      "why": "The two calls add four twice. A function parameter lets the caller choose the operation.",
+      "task": "Replace addition by squaring and change the initial input to 2.",
+      "expected": "9"
+    },
+    {
+      "id": "m03-2-note",
+      "type": "markdown",
+      "source": "## Keep the type general\n\nA single type parameter links the two choices to the result. A choice can return a copy of either input when the type supports copying.\n\n**Predict**  Can the same definition choose between two signed integers and between two Booleans?"
+    },
+    {
+      "id": "m03-2",
+      "type": "code",
+      "source": "fn choose<T: Copy>(first: bool, a: T, b: T) -> T {\n    if first { a } else { b }\n}\n// %%\n(choose(true, 8i64, 9i64), choose(false, true, false))",
+      "why": "Each call determines its own type parameter. The alternatives within one call still have to agree.",
+      "task": "Pass one Boolean and one integer to a single call. What constraint did you break?",
+      "expected": "false"
+    },
+    {
+      "id": "m03-3-note",
+      "type": "markdown",
+      "source": "## Find the base case\n\nA positive exponent leaves one multiplication pending and calls the function on a smaller exponent. At zero there is no smaller exponent to visit.\n\n**Predict**  Which number should a product with no factors return?"
+    },
+    {
+      "id": "m03-3",
+      "type": "code",
+      "source": "fn power(b: i64, n: u64) -> i64 {\n    if n == 0 { 1 } else { b * power(b, n - 1) }\n}\n// %%\npower(3, 4)",
+      "why": "The base case returns one. Each returning call multiplies the result by three. The calls therefore produce 1, 3, 9, 27 and 81.",
+      "task": "Check `power(7, 0)` and `power(-2, 3)`.",
+      "expected": "81"
+    },
+    {
+      "id": "m03-4-note",
+      "type": "markdown",
+      "source": "## Carry an accumulator\n\nAt the start of iteration i the accumulator holds the product of i copies of the base. The exclusive range stops before n.\n\n**Predict**  How many multiplications happen when n is zero?"
+    },
+    {
+      "id": "m03-4",
+      "type": "code",
+      "source": "fn product(b: i64, n: u64) -> i64 {\n    let acc = 1i64\n    for i in 0..n { acc *= b }\n    acc\n}\n// %%\n(product(3, 4), product(7, 0))",
+      "why": "An empty range executes no multiplications, preserving the initial one. The loop keeps all pending state in named locals.",
+      "task": "Replace the range end with `n + 1`. Which input detects the extra multiplication most easily?",
+      "expected": "81"
+    },
+    {
+      "id": "m03-5-note",
+      "type": "markdown",
+      "source": "## Lab · Halve the exponent\n\nFor an even exponent, square the result of one half-sized problem. An odd exponent needs one extra multiplication by the base.\n\n**Predict**  How many recursive calls are left after reducing 13 to 6?"
+    },
+    {
+      "id": "m03-5",
+      "type": "code",
+      "source": "fn fast(b: i64, n: u64) -> i64 {\n    if n == 0 { return 1 }\n    let h = fast(b, n / 2)\n    if n % 2 == 0 { h * h } else { h * h * b }\n}\n// %%\ntest \"small powers\" {\n    for n in 0..14u64 {\n        assert fast(2, n) == power(2, n)\n        assert fast(2, n) == product(2, n)\n    }\n}",
+      "why": "The remaining reductions are 6 to 3 to 1 to 0. Reusing the half result once per level is essential. The test checks twelve positive interior values plus the endpoints 0 and 13.",
+      "task": "Try a negative base. Use small exponents to stay inside the integer range.",
+      "expected": "pass small powers"
+    }
+  ],
+  "practice": {
+    "title": "Sum the first n integers",
+    "prompt": "Return 1 + … + n. The empty sum is zero.",
+    "starter": "fn total(n: u64) -> u64 { n }",
+    "hint": "Start the accumulator at zero. A range ending in `n` omits n.",
+    "solution": "fn total(n: u64) -> u64 {\n    let s = 0u64\n    for i in 0..n { s += i + 1 }\n    s\n}",
+    "test": "test \"Practice 3\" {\n    assert total(0) == 0\n    assert total(1) == 1\n    assert total(5) == 15\n    assert total(10) == 55\n}",
+    "explain": "The loop visits n positions. Adding one converts its zero-based index into the desired term."
+  },
+  "review": {
+    "question": "How can the fast power function compute a seventh power with one call on a smaller exponent?",
+    "options": [
+      "Square the third power and multiply once more by the base.",
+      "Double the third power and add the base.",
+      "Square the fourth power."
+    ],
+    "correct": 0,
+    "explanation": "The smaller call returns b³. Reusing that value gives b³ × b³ × b = b⁷. Integer division discards the odd remainder, which the extra factor restores."
+  },
+  "history": {
+    "title": "What happens to unfinished work?",
+    "lead": "To compute a seventh power you can multiply seven times, or compute a third power once, square it and multiply by the base. While the smaller call runs, somebody must remember the remaining operations.",
+    "steps": [
+      [
+        "1960",
+        "Lisp",
+        "John McCarthy and the Lisp group",
+        "MIT",
+        "https://www-formal.stanford.edu/jmc/history/lisp/node3.html",
+        "Recursive definitions matched the shape of symbolic problems. A function could ask for the answer to a smaller problem and finish the job when that answer arrived."
+      ],
+      [
+        "1975",
+        "Scheme",
+        "Gerald Jay Sussman and Guy L. Steele Jr.",
+        "MIT · Artificial Intelligence Laboratory",
+        "https://dspace.mit.edu/entities/publication/83ae1e70-c572-430d-abc1-c52725abfefb",
+        "Scheme made a crucial distinction precise. When a call is the last action, the caller has no unfinished work. Scheme guarantees proper tail recursion. A pending multiplication changes the situation.",
+        "https://groups.csail.mit.edu/mac/projects/scheme/index.html"
+      ],
+      [
+        "2007",
+        "Go",
+        "Robert Griesemer, Rob Pike and Ken Thompson",
+        "Google",
+        "https://go.dev/doc/faq",
+        "Go offers one loop keyword, for, covering several iteration styles. An accumulator gives the programmer a place to put the work already completed."
+      ]
+    ],
+    "example": "Scheme   (* b (power b (- n 1)))\nBlood    b * power(b, n - 1)\nBlood    for i in 0..n { acc *= b }",
+    "seconds": 2089,
+    "line": 308,
+    "lesson": 6,
+    "note": "Langton describes trying the language on its own compiler and several different applications to find weaknesses that one workload might hide.",
+    "ask": "Find an input that separates the cost of the two power algorithms. Why is timing a browser cell a poor way to isolate that cost?"
+  }
+}

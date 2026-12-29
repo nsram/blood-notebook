@@ -1,0 +1,223 @@
+{
+  "format": "blood-browser-notebook",
+  "version": 1,
+  "id": "blood-m09-1",
+  "module": 9,
+  "title": "Testing and confidence",
+  "aim": "Can a two-seat workshop accept three people? Find the shortest failing sequence, repair the rule and establish exactly what the repair guarantees.",
+  "cells": [
+    {
+      "id": "m09-1-note",
+      "type": "markdown",
+      "source": "## A passing test can miss a bug\n\nA workshop has two seats. Booking adds one person if there is space. At capacity, a request must leave the count unchanged. The first implementation contains one deliberate mistake. The unit test checks one behavior in isolation.\n\n**Predict**  Will the test detect an overbooking?"
+    },
+    {
+      "id": "m09-1",
+      "type": "code",
+      "source": "fn original(n: u64) -> u64 {\n    if n <= 2 { n + 1 } else { n }\n}\n// %%\ntest \"first booking\" {\n    assert original(0) == 1\n}",
+      "expected": "pass first booking",
+      "why": "A passing assertion establishes the result at zero. The equality case at two is still untested.",
+      "task": "Add `assert original(2) == 2` inside the test. Run it and inspect the failing assertion. Reset this cell to continue."
+    },
+    {
+      "id": "m09-2-note",
+      "type": "markdown",
+      "source": "## Read a failure and keep the evidence\n\nA wrong answer can compile cleanly. Inspect the actual counts at and around the boundary. The second assertion you tried above is a regression test in the making.\n\n**Predict**  Which input is the smallest counterexample?"
+    },
+    {
+      "id": "m09-2",
+      "type": "code",
+      "source": "(original(0), original(1), original(2))",
+      "expected": "(1, 2, 3)",
+      "why": "The third result is 3. The input was 2. An assertion failure describes a behavior that ran. A type error would have prevented the call.",
+      "task": "Try `original(\"2\")`. Identify the type mismatch and restore the numeric call."
+    },
+    {
+      "id": "m09-3-note",
+      "type": "markdown",
+      "source": "## Red, green, refactor\n\nTest-driven development starts with a test that fails for the intended reason. Make the smallest change that passes, then simplify while keeping the tests green. This worked example starts at green.\n\n**Predict**  Which assertion turns red if you restore the original comparison?"
+    },
+    {
+      "id": "m09-3",
+      "type": "code",
+      "source": "fn book(n: u64) -> u64 {\n    if n < 2 { n + 1 } else { n }\n}\n// %%\ntest \"last seat and full room\" {\n    assert book(1) == 2\n    assert book(2) == 2\n}",
+      "expected": "pass last seat and full room",
+      "why": "The full-room case guards against the old bug. The last-seat case prevents the trivial repair of rejecting every request.",
+      "task": "Change < to <= and run. Fix it, then refactor with an early return for a full room. Run the same test after each step."
+    },
+    {
+      "id": "m09-4-note",
+      "type": "markdown",
+      "source": "## A property over generated inputs\n\nFor any valid starting count, a booking must preserve capacity and never decrease attendance. Generate a reproducible sample with a tiny recurrence. A repeated input gives no extra coverage for a deterministic function.\n\n**Predict**  Would a function that always returns its input pass?"
+    },
+    {
+      "id": "m09-4",
+      "type": "code",
+      "source": "test \"capacity property\" {\n    let seed = 7u64\n    for trial in 0..24u64 {\n        seed = (seed * 17 + 11) % 97\n        let n = seed % 3\n        let after = book(n)\n        assert after >= n\n        assert after <= 2\n    }\n}",
+      "expected": "pass capacity property",
+      "why": "Yes. A safety property can be too weak. Keeping the seed and recording a failing input makes a failure reproducible. In a real property-testing tool, shrinking searches for a simpler failing input.",
+      "task": "Replace book(n) with n. See why the last-seat test matters. Add an assertion that a free seat must be taken."
+    },
+    {
+      "id": "m09-5-note",
+      "type": "markdown",
+      "source": "## Swap a dependency for a test double\n\nAn outside service reports attendance. A stub supplies a known answer without contacting a live booking system. The same function runs with two providers.\n\n**Predict**  Which provider causes a booking to be refused?"
+    },
+    {
+      "id": "m09-5",
+      "type": "code",
+      "source": "service Attendance { fn count() -> u64; }\n// %%\nlayer EmptyRoom: Attendance { fn count() -> u64 { 0 } }\n// %%\nlayer FullRoom: Attendance { fn count() -> u64 { 2 } }\n// %%\nfn can_book() -> bool needs { Attendance } {\n    Attendance.count() < 2\n}\n// %%\ntest \"known attendance\" {\n    provide { EmptyRoom } { assert can_book() }\n    provide { FullRoom } { assert can_book() == false }\n}",
+      "expected": "pass known attendance",
+      "why": "FullRoom makes can_book return false. These stubs control the input. They cannot tell us whether two requests against a real service race for the same seat.",
+      "task": "Add a provider for one remaining seat. Which assertion would catch a mistaken cutoff of 1?"
+    },
+    {
+      "id": "m09-6-note",
+      "type": "markdown",
+      "source": "## A path the compiler can reject\n\nThe attendance list belongs to a caller that hands it to this function. One branch transfers it again. Reading the length before the transfer is safe on both paths.\n\n**Predict**  Would the compiler accept moving the length calculation below the if, even if the only call passes false?"
+    },
+    {
+      "id": "m09-6",
+      "type": "code",
+      "source": "fn count_first(move guests: Vec<i64>, send: bool) -> u64 {\n    let n = guests.len()\n    if send { let archived = move guests }\n    n\n}\n// %%\n{\n    let ids: Vec<i64> = [4, 7]\n    count_first(move ids, false)\n}",
+      "expected": "2",
+      "why": "No. A use after the conditional move is unsafe on the send path. The ownership checker can reject that definition before any test executes. It knows nothing about the two-seat business rule.",
+      "task": "Move the line defining n just below the if. Find use_after_move in the diagnostic, then reset this cell."
+    },
+    {
+      "id": "m09-7-note",
+      "type": "markdown",
+      "source": "## Find the shortest failing path\n\nModel two actions. Book requests one seat. Cancel releases one if possible. Start empty. Each call below takes one step in the model. A path records the order of the actions.\n\n**Predict**  Can any two actions get you from zero to three?"
+    },
+    {
+      "id": "m09-7",
+      "type": "code",
+      "source": "fn step(n: u64, reserve: bool, fixed: bool) -> u64 {\n    if reserve {\n        if fixed { book(n) } else { original(n) }\n    } else {\n        if n == 0 { 0 } else { n - 1 }\n    }\n}\n// %%\n{\n    let n = 0u64\n    let path: Vec<u64> = [n]\n    for i in 0..3u64 {\n        n = step(n, true, false)\n        path.push(n)\n    }\n    path\n}",
+      "expected": "[0, 1, 2, 3]",
+      "why": "No action adds more than one. Three bookings reach the violation and no shorter path can. This is a concrete counterexample. You have also supplied the argument for minimality.",
+      "task": "Replace the last false with true and compare the two traces. Try a cancellation in the middle."
+    },
+    {
+      "id": "m09-8-note",
+      "type": "markdown",
+      "source": "## Explore every outgoing transition\n\nThe safe set contains exactly 0, 1 and 2. For each count, generate a row of successors for Book and Cancel, first under the original rule and then under the repair. Use the explorer below to try longer paths.\n\n**Predict**  How many distinct transitions per implementation do we need to check?"
+    },
+    {
+      "id": "m09-8",
+      "type": "code",
+      "source": "fn transitions(fixed: bool) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for n in 0..3u64 {\n        out.push(step(n, true, fixed))\n        out.push(step(n, false, fixed))\n    }\n    out\n}\n// %%\n(transitions(false), transitions(true))",
+      "expected": "([1, 0, 2, 0, 3, 1], [1, 0, 2, 0, 2, 1])",
+      "why": "Six per implementation. Booking from state 2 reaches 3 only under the original rule. Repeated cancellations can generate infinitely many paths even with this small number of states.",
+      "task": "Try Book, Cancel, Book, Book, Book. Where do the two rules first disagree?"
+    },
+    {
+      "id": "m09-9-note",
+      "type": "markdown",
+      "source": "## Lab · From six checks to all path lengths\n\nStart in a safe state and show that each possible action preserves safety from every safe state. By induction, every finite sequence of these modeled actions stays safe. This argument depends on the list of states and actions being complete.\n\n**Predict**  Does this also prove that every waiting guest eventually gets a seat?"
+    },
+    {
+      "id": "m09-9",
+      "type": "code",
+      "source": "test \"capacity invariant\" {\n    let start = 0u64\n    assert start <= 2\n    for n in 0..3u64 {\n        assert step(n, true, true) <= 2\n        assert step(n, false, true) <= 2\n    }\n}",
+      "expected": "pass capacity invariant",
+      "why": "No. Staying within capacity is a safety property. Eventual admission is a liveness property. The model assumes serial, atomic actions and omits waiting lists, concurrent requests and network retries.",
+      "task": "Use false as the last argument on the booking line. Restore it, then consider which new transitions a group booking would require."
+    },
+    {
+      "id": "m09-bridge",
+      "type": "markdown",
+      "source": "## Where Blood’s verification library fits\n\nThis notebook runs ordinary Blood code. Cell 8 computes a transition table. The interface searches that table in breadth-first order, checking shorter paths first. Cell 9 checks the invariant directly in Blood. Neither step automatically examines arbitrary program paths.\n\nIn a Blood project with [pkg/verify](https://github.com/anomalyco/blood/blob/v0.0.25/pkg/verify/README.md), define a model with `init` (empty room), `actions` (Book and Cancel), `step` (the new count) and `check` (at most two). Bind it with `verify.spec` and inspect the verdict from `try_explore`.\n\n- **Proved** means the check established the stated property for the model.\n- **Violated** supplies a witness. Keep it as a regression test.\n- **Bounded** means a limit stopped exploration. **Sampled** describes trials. **Unknown** means there is no conclusive answer.\n\nThe [terminal testing guide](https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/testing.md) covers generated tests, shrinking and replay. This offline engine lacks the optional verify package and terminal test runner. The short generator in cell 4 keeps the sampling visible.\n\n**One last challenge**  If two clients can both read the last free seat before either confirms, a single atomic Book action hides the race. Which intermediate states would you add?"
+    }
+  ],
+  "practice": {
+    "title": "A group must fit together",
+    "prompt": "Write `admit` for a workshop with two seats. The current count is 0, 1 or 2. Admit the whole group if it fits. Otherwise preserve the count. A group of zero changes nothing. Run the starter to see the failing test before editing.",
+    "starter": "fn admit(n: u64, group: u64) -> u64 { n }",
+    "hint": "Compare the requested size with the number of remaining seats before adding.",
+    "solution": "fn admit(n: u64, group: u64) -> u64 {\n    if group <= 2 - n { n + group } else { n }\n}",
+    "test": "test \"Practice 9\" {\n    assert admit(0, 1) == 1\n    assert admit(0, 2) == 2\n    assert admit(1, 1) == 2\n    assert admit(1, 2) == 1\n    assert admit(2, 1) == 2\n    assert admit(0, 99) == 0\n    for n in 0..3u64 {\n        assert admit(n, 0) == n\n        for g in 0..6u64 {\n            let result = admit(n, g)\n            assert result <= 2\n            if n + g <= 2 { assert result == n + g }\n            else { assert result == n }\n        }\n    }\n}",
+    "explain": "Checking the space first avoids adding an arbitrarily large group to the current count. The small reference loop is safe because it only adds values up to 5. It cannot exhaust the whole u64 domain."
+  },
+  "review": {
+    "question": "A checker explores up to 50 actions and stops at its depth limit. It finds no overbooking. What can we conclude?",
+    "options": [
+      "All possible paths are safe.",
+      "The bounded search found no violation within its explored paths.",
+      "Every booking request will eventually succeed."
+    ],
+    "correct": 1,
+    "explanation": "A bounded result leaves paths unexplored. To establish the invariant for all path lengths, complete the reachable-state exploration or show closure of the safe set under every action."
+  },
+  "history": {
+    "title": "From one example to every reachable state",
+    "lead": "Imagine testing a ticket office by visiting once. You learn whether one person can buy a ticket. To understand overbooking, you need a sequence of visits, or a rule that covers every possible next visit. Testing and verification developed several ways to answer these different questions.",
+    "steps": [
+      [
+        "Early 1980s",
+        "Model checking",
+        "Jean-Pierre Queille and Joseph Sifakis",
+        "Grenoble · CESAR project",
+        "https://sifakis.net/short-autobiography/",
+        "In parallel, Edmund Clarke and E. Allen Emerson in the United States developed another approach to checking temporal properties. A finite graph can represent infinitely many walks. For a safety invariant, it can be enough to explore each reachable state and its successors once.",
+        "https://www.college-de-france.fr/en/agenda/lecture/proving-programs-why-when-and-how/model-checking"
+      ],
+      [
+        "1990s",
+        "Smalltalk and xUnit",
+        "Kent Beck",
+        "Smalltalk testing community · SUnit",
+        "https://martinfowler.com/bliki/Xunit.html",
+        "Beck developed small repeatable test frameworks with programming teams. Organizing cases into a suite made it practical to rerun earlier examples whenever the code changed."
+      ],
+      [
+        "1997",
+        "Java and JUnit",
+        "Kent Beck and Erich Gamma",
+        "JUnit project",
+        "https://junit.org/junit4/project-info.html",
+        "JUnit helped spread the xUnit style. Test-driven development puts the failure first. An initially failing test tells us that the example can distinguish the current program from the behavior we want.",
+        "https://martinfowler.com/bliki/Xunit.html"
+      ],
+      [
+        "2000",
+        "Haskell and QuickCheck",
+        "Koen Claessen and John Hughes",
+        "Chalmers University of Technology",
+        "https://research.chalmers.se/en/publication/237427",
+        "Instead of choosing every input by hand, the authors let programmers describe properties and generate examples. When a trial fails, a small counterexample can become a permanent regression test."
+      ],
+      [
+        "2013",
+        "Lean · A proof for every capacity",
+        "Leonardo de Moura",
+        "Microsoft Research · project launch",
+        "https://lean-lang.org/doc/reference/latest/Introduction/",
+        "The workshop has only two seats, so we can inspect its small state graph. What if its capacity is a parameter? Lean can check an induction argument that covers every natural-number capacity and every finite list of actions. Open the Lean proof after cell 9.",
+        "https://lean-lang.org/theorem_proving_in_lean4/Induction-and-Recursion/"
+      ],
+      [
+        "Blood 0.0.25",
+        "Tests and explicit models",
+        "Kit Langton and contributors",
+        "Anomaly · Blood project",
+        "https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/testing.md",
+        "Blood combines ordinary assertions, generated tests and a verification library. A completed finite exploration can establish an invariant of a model. A sampled run or a search stopped by a depth limit supports a narrower claim.",
+        "https://github.com/anomalyco/blood/blob/v0.0.25/pkg/verify/README.md"
+      ]
+    ],
+    "example": "JUnit       assertEquals(2, book(2));\nQuickCheck  quickCheck (\\n -> book (n `mod` 3) <= 2)  -- n is a nonnegative integer\nBlood       assert book(2) == 2",
+    "seconds": 333,
+    "line": 150,
+    "lesson": 5,
+    "note": "Langton recalls starting from properties he wanted the language to have. He connects his interest in effect systems to the practical problem of testing.",
+    "ask": "Why is replacing the attendance service helpful for a unit test? What would you still want to check using a model of two simultaneous requests?",
+    "also": [
+      {
+        "seconds": 2519,
+        "line": 342,
+        "lesson": 5,
+        "note": "Langton compares swapping service implementations in ZIO with the behavior he wants from effects. In the workshop example, a test chooses EmptyRoom or FullRoom without changing the booking rule."
+      }
+    ]
+  }
+}

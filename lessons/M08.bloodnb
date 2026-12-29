@@ -1,0 +1,158 @@
+{
+  "format": "blood-browser-notebook",
+  "version": 1,
+  "id": "blood-m08-1",
+  "module": 8,
+  "title": "Refinements and verification",
+  "aim": "Choose a split for five observations. Use a checked boundary, a contract and an independent test to find where intuition fails.",
+  "cells": [
+    {
+      "id": "m08-1-note",
+      "type": "markdown",
+      "source": "## Carry absence forward\n\nAn optional argument can stop a calculation early. Here a missing price has no adjusted value. The question mark propagates absence to the caller.\n\n**Predict**  If the price is missing, should the answer be a present zero?"
+    },
+    {
+      "id": "m08-1",
+      "type": "code",
+      "source": "fn adjust(x: Option<i64>) -> Option<i64> {\n    let n = x?\n    .Some(n + 1)\n}\n// %%\ntest \"missing or present\" {\n    assert adjust(.None) is .None\n    assert adjust(.Some(0)) is .Some(1)\n}",
+      "why": "Missing data propagates through the operation. A present zero is still a real input. A typed failure would be more appropriate if the reason for absence mattered.",
+      "task": "Make the adjustment double the input. Which assertion needs to change?",
+      "expected": "pass missing or present"
+    },
+    {
+      "id": "m08-2-note",
+      "type": "markdown",
+      "source": "## Check a refinement\n\nA percentage restricts an unsigned integer with an upper bound. Use the checked constructor for uncertain data and inspect whether it returned a value.\n\n**Predict**  What happens at 100 and immediately beyond it?"
+    },
+    {
+      "id": "m08-2",
+      "type": "code",
+      "source": "type Percent = u64 where self <= 100\n// %%\nfn valid(n: u64) -> bool { Percent.check(n) is .Some(_) }\n// %%\n(valid(0), valid(100), valid(101))",
+      "why": "The unsigned base type already rules out negative values. The predicate adds the upper limit. The check lets the caller handle rejection.",
+      "task": "Make the upper bound exclusive. Which of the three examples catches the difference?",
+      "expected": "(true, true, false)"
+    },
+    {
+      "id": "m08-3-note",
+      "type": "markdown",
+      "source": "## Require a nonempty group\n\nA mean needs at least one observation. A precondition expresses what callers must supply. It is checked at runtime in this environment.\n\n**Predict**  Why must an empty slice be rejected?"
+    },
+    {
+      "id": "m08-3",
+      "type": "code",
+      "source": "fn mean(xs: [f64]) -> f64\n    requires xs.len() > 0\n{\n    let total = 0.0f64\n    for x in xs { total += x }\n    total / xs.len().to_f64()\n}\n// %%\nmean([0.0, 3.0])",
+      "why": "A nonempty slice guarantees a positive denominator. External input should be checked before it reaches a function relying on the contract.",
+      "task": "Try a single observation. Then try an empty slice and restore the original argument.",
+      "expected": "1.5"
+    },
+    {
+      "id": "m08-4-note",
+      "type": "markdown",
+      "source": "## Score one group\n\nReplace a group of measurements by its mean. Its loss is the sum of squared differences from that mean. A distant point receives more weight because the error is squared.\n\n**Predict**  For 5, 7 and 9, which observation contributes no loss?"
+    },
+    {
+      "id": "m08-4",
+      "type": "code",
+      "source": "fn loss(xs: [f64]) -> f64 {\n    let center = mean(xs)\n    let cost = 0.0f64\n    for x in xs {\n        let d = x - center\n        cost += d * d\n    }\n    cost\n}\n// %%\nloss([5.0, 7.0, 9.0])",
+      "why": "The deviations are −2, 0 and 2. Squaring and adding gives 8. The mean minimizes this particular measure of error.",
+      "task": "Move 9 to 12. Recompute the mean before predicting the new loss.",
+      "expected": "8.0"
+    },
+    {
+      "id": "m08-5-note",
+      "type": "markdown",
+      "source": "## Try all four dividers\n\nThe observations are already sorted. A cut at k places the first k items on the left. Each group gets its own mean. Add their two losses to compare cuts.\n\n**Predict**  Does the widest gap, between 0 and 3, give the smallest loss?"
+    },
+    {
+      "id": "m08-5",
+      "type": "code",
+      "source": "fn scores(xs: [f64]) -> Vec<f64> {\n    let out: Vec<f64> = []\n    for k in 1..xs.len() {\n        out.push(loss(xs[0..k]) + loss(xs[k..xs.len()]))\n    }\n    out\n}\n// %%\nscores([0.0, 3.0, 5.0, 7.0, 9.0])",
+      "why": "The cut after 0 costs 20. The cut after 3 costs only 12.5, with 4.5 on the left and 8 on the right. The widest gap ignores the positions of the other observations.",
+      "task": "Use the divider control to compare groups. Then change the last value in the code to 20 and rerun.",
+      "expected": "12.5"
+    },
+    {
+      "id": "m08-6-note",
+      "type": "markdown",
+      "source": "## Keep the earliest best cut\n\nReject inputs that cannot be split or are out of order. For this lab a returned zero signals invalid input, since a valid cut starts at one. Inputs are small and finite.\n\n**Predict**  Why use a strict comparison when replacing the current winner?"
+    },
+    {
+      "id": "m08-6",
+      "type": "code",
+      "source": "fn best(xs: [f64]) -> u64 {\n    if xs.len() < 2 { return 0 }\n    for i in 1..xs.len() {\n        if xs[i] < xs[i - 1] { return 0 }\n    }\n    let costs = scores(xs)\n    let winner = 0u64\n    for j in 1..costs.len() {\n        if costs[j] < costs[winner] { winner = j }\n    }\n    winner + 1\n}\n// %%\n(best([0.0, 3.0, 5.0, 7.0, 9.0]), best([2.0, 2.0, 2.0]))",
+      "why": "A strict improvement leaves the first minimum in place. A zero-based index in the cost vector is one less than the count of observations on the left.",
+      "task": "Change the comparison of costs to allow equality and rerun the tests below.",
+      "expected": "(2, 1)"
+    },
+    {
+      "id": "m08-7-note",
+      "type": "markdown",
+      "source": "## Lab · Test the rule independently\n\nFor three sorted points the only nonzero contribution comes from the two points left together. Choose the closer pair. On tied gaps, place the divider first. This gives an independent reference.\n\n**Predict**  Which example catches a rule that replaces the winner on a tie?"
+    },
+    {
+      "id": "m08-7",
+      "type": "code",
+      "source": "test \"two groups\" {\n    assert best([]) == 0\n    assert best([2.0]) == 0\n    assert best([3.0, 1.0]) == 0\n    assert best([3.0, 4.0]) == 1\n    assert best([2.0, 2.0, 2.0]) == 1\n    assert best([0.0, 3.0, 5.0, 7.0, 9.0]) == 2\n    for i in 0..9u64 {\n        let x = i.to_f64()\n        let reference = if x >= 8.0 - x { 1u64 } else { 2u64 }\n        assert best([0.0, x, 8.0]) == reference\n    }\n}",
+      "why": "The middle point 4 gives equal distances to both ends. Repeated twos tie too. These tests cover the specified cases, while the contract only enforces a nonempty mean. Neither proves correctness for every input.",
+      "task": "Derive the three-point rule by hand. Then try extending it to four points and explain what changes.",
+      "expected": "pass two groups"
+    }
+  ],
+  "practice": {
+    "title": "Prefer the earlier index",
+    "prompt": "Return the zero-based index of the first minimum in a nonempty vector of integer costs.",
+    "starter": "fn earliest(xs: [i64]) -> u64 { 0 }",
+    "hint": "Update an index only when you see a strictly lower cost.",
+    "solution": "fn earliest(xs: [i64]) -> u64 {\n    let k = 0u64\n    for i in 1..xs.len() {\n        if xs[i] < xs[k] { k = i }\n    }\n    k\n}",
+    "test": "test \"Practice 8\" {\n    assert earliest([7]) == 0\n    assert earliest([3, 1, 1, 4]) == 1\n    assert earliest([5, 4, 1]) == 2\n    assert earliest([3, 3, 3]) == 0\n}",
+    "explain": "A strict comparison preserves the first winner. The index is zero-based here, while the divider count in the lab is one-based."
+  },
+  "review": {
+    "question": "Why include the case [0, 4, 8] in the split tests?",
+    "options": [
+      "It proves the algorithm works on every sorted vector.",
+      "It makes the group mean undefined.",
+      "It exposes a mistake in how equal costs are resolved."
+    ],
+    "correct": 2,
+    "explanation": "Either cut costs 8. Keeping the earliest cut chooses 1. Replacing the winner on equality chooses 2. A nonempty-group precondition alone would allow either answer."
+  },
+  "history": {
+    "title": "What does a successful test establish?",
+    "lead": "The five observations in the last lab have a unique best split. A program that picks the last winner on ties will also pass that example. How could we expose the error before relying on it?",
+    "steps": [
+      [
+        "1969",
+        "Program logic",
+        "C. A. R. Hoare",
+        "Queen’s University Belfast",
+        "https://www.cs.ox.ac.uk/people/tony.hoare/",
+        "Hoare gave rules for reasoning from a condition before a program to one after it. In the split lab, a useful postcondition must describe what to do when several cuts are equally good.",
+        "https://sites.cs.ucsb.edu/~kemm/courses/cs266/acmhoare69.pdf"
+      ],
+      [
+        "1980s",
+        "Eiffel",
+        "Bertrand Meyer",
+        "Interactive Software Engineering · Santa Barbara",
+        "https://bertrandmeyer.com/",
+        "Eiffel built preconditions and postconditions into everyday software design. A nonempty input is a caller obligation for a mean. Selecting the first minimum is an obligation of the search routine.",
+        "https://www.eiffel.com/values/design-by-contract/"
+      ],
+      [
+        "2008",
+        "Liquid Types",
+        "Patrick Rondon, Ming Kawaguchi and Ranjit Jhala",
+        "University of California San Diego",
+        "https://www.microsoft.com/en-us/research/video/liquid-types/",
+        "The researchers studied automatic inference of properties that refine a type. Their tool used static reasoning to check array accesses in OCaml programs before execution."
+      ]
+    ],
+    "example": "Eiffel    require nonempty: xs.count > 0\nBlood     requires xs.len() > 0\nTest      best([0.0, 4.0, 8.0]) == 1",
+    "seconds": 528,
+    "line": 158,
+    "lesson": 7,
+    "note": "Langton raises the risk of proving a property that encodes the wrong requirement.",
+    "ask": "Imagine specifying only the minimum cost. Could an implementation return cut 2 for [0, 4, 8] and satisfy that specification? Which extra sentence rules it out?"
+  }
+}

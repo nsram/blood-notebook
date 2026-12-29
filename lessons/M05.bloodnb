@@ -1,0 +1,119 @@
+{
+  "format": "blood-browser-notebook",
+  "version": 1,
+  "id": "blood-m05-1",
+  "module": 5,
+  "title": "Pattern matching",
+  "aim": "Interpret a formula, look inside nested cases and check whether simplifying the tree preserves its meaning.",
+  "cells": [
+    {
+      "id": "m05-1-note",
+      "type": "markdown",
+      "source": "## Match by shape and value\n\nPattern matching opens an optional value. A guard can narrow the present case further. Start with the more specific condition.\n\n**Predict**  Which branch receives a present zero?"
+    },
+    {
+      "id": "m05-1",
+      "type": "code",
+      "source": "fn label(x: Option<i64>) -> str {\n    match x {\n        .Some(n) if n < 0 => \"below zero\",\n        .Some(_) => \"recorded\",\n        .None => \"missing\"\n    }\n}\n// %%\n(label(.Some(-3)), label(.Some(0)), label(.None))",
+      "why": "The first matching branch wins. An unrestricted present case placed first would swallow every negative value too.",
+      "task": "Change the guard to include zero. Update the label so the description stays accurate.",
+      "expected": "recorded"
+    },
+    {
+      "id": "m05-2-note",
+      "type": "markdown",
+      "source": "## See a shape without evaluating it\n\nHere is the expression type again so this chapter opens independently. A nested pattern looks only at the shape written down.\n\n**Predict**  Will 1 + (−1) match a literal zero?"
+    },
+    {
+      "id": "m05-2",
+      "type": "code",
+      "source": "@derive(Show)\nenum Expr {\n    Num(i64), X,\n    Add(Expr, Expr), Mul(Expr, Expr)\n}\n// %%\nfn literal_zero(e: Expr) -> bool {\n    match e { .Num(0) => true, _ => false }\n}\n// %%\n(literal_zero(.Num(0)), literal_zero(.Add(.Num(1), .Num(-1))))",
+      "why": "A direct zero has a Num node at the root. An addition is still an Add node even when its value will be zero.",
+      "task": "Try `.Mul(.X, .Num(0))`. What information can the shape test use?",
+      "expected": "false"
+    },
+    {
+      "id": "m05-3-note",
+      "type": "markdown",
+      "source": "## Write the interpreter\n\nEach constructor now gets a meaning. Literals yield themselves and X reads the supplied input. Internal nodes recursively combine the results of their children.\n\n**Predict**  At x = 4, will the result be 10 or 14?"
+    },
+    {
+      "id": "m05-3",
+      "type": "code",
+      "source": "fn evaluate(e: Expr, x: i64) -> i64 {\n    match e {\n        .Num(n) => n,\n        .X => x,\n        .Add(a, b) => evaluate(a, x) + evaluate(b, x),\n        .Mul(a, b) => evaluate(a, x) * evaluate(b, x)\n    }\n}\n// %%\nevaluate(Expr.Mul(.Add(.X, .Num(3)), .Num(2)), 4)",
+      "why": "The left subtree returns 7, then the root multiplies by 2. Exhaustive coverage checks that every shape has a rule. A wrong operator could still pass compilation.",
+      "task": "Delete the X case and read the diagnostic. Restore it before proceeding.",
+      "expected": "14"
+    },
+    {
+      "id": "m05-4-note",
+      "type": "markdown",
+      "source": "## Lab · Remove neutral operations\n\nA simple rewrite removes a right-hand zero from addition or a right-hand one from multiplication. A fallback preserves all other trees.\n\n**Predict**  Will a single rewrite remove two nested neutral operations?"
+    },
+    {
+      "id": "m05-4",
+      "type": "code",
+      "source": "fn simplify(e: Expr) -> Expr {\n    match e {\n        .Add(a, .Num(0)) => a.clone(),\n        .Mul(a, .Num(1)) => a.clone(),\n        _ => e.clone()\n    }\n}\n// %%\ntest \"same meaning\" {\n    let e = Expr.Add(.Mul(.X, .Num(1)), .Num(0))\n    for i in 0..6u64 {\n        assert evaluate(e, i.to_i64()) == evaluate(simplify(e), i.to_i64())\n    }\n}",
+      "why": "Only the outermost identity disappears. Both formulas agree on the tested inputs, even though the simplified one still contains a multiplication.",
+      "task": "Add a rule for zero on the left of an addition. Test it against the original tree.",
+      "expected": "pass same meaning"
+    }
+  ],
+  "practice": {
+    "title": "Clamp a reading",
+    "prompt": "Treat a missing reading or a negative reading as zero. Preserve a positive value.",
+    "starter": "fn clamp(x: Option<i64>) -> i64 { 0 }",
+    "hint": "Use a guarded Some case and let the wildcard handle the rest.",
+    "solution": "fn clamp(x: Option<i64>) -> i64 {\n    match x { .Some(n) if n > 0 => n, _ => 0 }\n}",
+    "test": "test \"Practice 5\" {\n    assert clamp(.None) == 0\n    assert clamp(.Some(-4)) == 0\n    assert clamp(.Some(7)) == 7\n}",
+    "explain": "The wildcard is appropriate here because the two remaining cases have the same outcome."
+  },
+  "review": {
+    "question": "An evaluator covers every variant of `Expr` but adds the operands in the multiplication case. Which check detects the mistake?",
+    "options": [
+      "Counting the match arms.",
+      "Verifying that the match is exhaustive.",
+      "Testing that 3 times 4 evaluates to 12."
+    ],
+    "correct": 2,
+    "explanation": "Exhaustive matching checks coverage. A wrong operation can still return a value of the correct type. Here the mistaken result is 7."
+  },
+  "history": {
+    "title": "From matching a shape to interpreting it",
+    "lead": "A literal zero and the expression 1 + (−1) have the same numeric value. They have different shapes. That distinction matters when a compiler tries to simplify a program before executing it.",
+    "steps": [
+      [
+        "1980s–1996",
+        "Caml and OCaml",
+        "Xavier Leroy and the Caml teams",
+        "Inria · Formel and successor teams",
+        "https://xavierleroy.org/",
+        "Guy Cousineau added algebraic data types and pattern matching to an early implementation. Leroy built Caml Light with memory management by Damien Doligez. Work by Didier Rémy and Jérôme Vouillon helped bring about Objective Caml in 1996.",
+        "https://ocaml.org/history"
+      ],
+      [
+        "1980s",
+        "Erlang",
+        "Joe Armstrong, Robert Virding and Mike Williams",
+        "Ericsson Computer Science Laboratory",
+        "https://www.erlang.org/faq/academic",
+        "Telecom software has to act on messages. Patterns let one process choose a response according to the shape of the message it receives."
+      ],
+      [
+        "2021",
+        "Python 3.10",
+        "Guido van Rossum and Brandt Bucher",
+        "Python project · PEP 634 authors",
+        "https://peps.python.org/pep-0634/",
+        "Van Rossum created Python at CWI. Much later, he and Bucher specified structural matching. Python can inspect a shape at runtime. A match in Python can also finish without selecting any case.",
+        "https://gvanrossum.github.io/"
+      ]
+    ],
+    "example": "OCaml    | Num 0 -> true\nPython   case Num(0): return True\nBlood    .Num(0) => true",
+    "seconds": 1105,
+    "line": 224,
+    "lesson": 2,
+    "note": "Langton asks what the feedback loop feels like for the person directing a programming task.",
+    "ask": "Temporarily remove the multiplication arm from evaluate. Compare the feedback with what happens if you leave the arm in place but add instead of multiplying."
+  }
+}

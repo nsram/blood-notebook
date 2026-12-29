@@ -1,0 +1,162 @@
+{
+  "format": "blood-browser-notebook",
+  "version": 1,
+  "id": "blood-m01-1",
+  "module": 1,
+  "title": "First steps in Blood",
+  "aim": "Read a type, change a value and connect two cells. Finish by testing a temperature conversion.",
+  "cells": [
+    {
+      "id": "m01-1-note",
+      "type": "markdown",
+      "source": "## A greeting you can change\n\nThe browser runs a Blood session. Enter a value and the session displays the result alongside its type. A pair of double quotes marks a string.\n\n**Predict**  What type will appear under the greeting?"
+    },
+    {
+      "id": "m01-1",
+      "type": "code",
+      "source": "\"Hello, Blood!\"",
+      "why": "The session displays a value of type `str`. This expression needs no print call. A program that writes to a terminal would declare an output service.",
+      "task": "Replace Blood with your name. Keep the quotes, then try removing them.",
+      "expected": "Hello, Blood!"
+    },
+    {
+      "id": "m01-2-note",
+      "type": "markdown",
+      "source": "## Let the compiler name the type\n\nA local name can stand for a value. The braces group statements, and the last expression supplies the value of the block.\n\n**Predict**  Does the comparison return a number or a Boolean?"
+    },
+    {
+      "id": "m01-2",
+      "type": "code",
+      "source": "{\n    let celsius: f64 = 21.5\n    celsius > 20.0\n}",
+      "why": "The final comparison returns `bool`. The explicit f64 annotation gives the decimal literal a concrete type.",
+      "task": "Replace the comparison with just `celsius` and inspect its type.",
+      "expected": "true"
+    },
+    {
+      "id": "m01-3-note",
+      "type": "markdown",
+      "source": "## Choose the order\n\nMultiplication has higher precedence than addition. A numeric suffix makes the representation explicit. Here `i64` is a signed 64-bit integer.\n\n**Predict**  Where would you insert parentheses to get 20?"
+    },
+    {
+      "id": "m01-3",
+      "type": "code",
+      "source": "2i64 + 3 * 4",
+      "why": "Blood multiplies 3 by 4 first. The initial operand supplies the integer type for the expression.",
+      "task": "Run `(2i64 + 3) * 4` and compare.",
+      "expected": "14"
+    },
+    {
+      "id": "m01-4-note",
+      "type": "markdown",
+      "source": "## Give a computation a name\n\nA function signature tells callers the argument type and the result type. The body gives the rule. Defining it makes the name available below.\n\n**Predict**  Will running the definition alone produce a number?"
+    },
+    {
+      "id": "m01-4",
+      "type": "code",
+      "source": "fn double(x: i64) -> i64 {\n    x + x\n}",
+      "why": "The compiler checks the definition before any call supplies an input. The session remembers `double`.",
+      "task": "Run the next cell before changing this rule.",
+      "expected": "defined double"
+    },
+    {
+      "id": "m01-5-note",
+      "type": "markdown",
+      "source": "## Use an earlier definition\n\nRead the nested call from the inside out. Both calls use the same definition above.\n\n**Predict**  What happens if you change the body above to `x + x + x` and run this cell again?"
+    },
+    {
+      "id": "m01-5",
+      "type": "code",
+      "source": "double(double(3))",
+      "why": "Doubling twice gives 12. Tripling twice gives 27. Editing an earlier cell changes what downstream calls mean.",
+      "task": "Try `double(\"three\")`. Read the two types in the diagnostic, then restore the numeric input.",
+      "expected": "12"
+    },
+    {
+      "id": "m01-6-note",
+      "type": "markdown",
+      "source": "## Lab · Two fixed points\n\nWater freezes at 0 °C and boils at 100 °C under standard conditions. Those landmarks give us two useful tests. A line containing `// %%` separates inputs inside one notebook cell.\n\n**Predict**  Which assertion will fail if the offset changes to 33?"
+    },
+    {
+      "id": "m01-6",
+      "type": "code",
+      "source": "fn fahrenheit(c: f64) -> f64 {\n    c * 1.8 + 32.0\n}\n// %%\ntest \"water\" {\n    assert fahrenheit(0.0) == 32.0\n    assert fahrenheit(100.0) == 212.0\n}",
+      "why": "Both expected values depend on the offset. A failed assertion stops the test at its first failure. The pure calculation needs no terminal.",
+      "task": "Add a third assertion at –40 °C, the temperature at which the two scales agree.",
+      "expected": "pass water"
+    }
+  ],
+  "practice": {
+    "title": "Convert back to Celsius",
+    "prompt": "Replace the body of `celsius` so it reverses the Fahrenheit conversion. The practice session is separate from the cells above.",
+    "starter": "fn celsius(f: f64) -> f64 { f }",
+    "hint": "Subtract the offset before multiplying by 5 and dividing by 9.",
+    "solution": "fn celsius(f: f64) -> f64 { (f - 32.0) * 5.0 / 9.0 }",
+    "test": "test \"Practice 1\" {\n    assert celsius(32.0) == 0.0\n    assert celsius(212.0) == 100.0\n    assert celsius(-40.0) == -40.0\n}",
+    "explain": "Undo the operations in reverse order. Checking both fixed points catches an incorrect scale or offset."
+  },
+  "review": {
+    "question": "If you run the Fahrenheit test with both assertions passing, what does that tell you?",
+    "options": [
+      "Every possible input is correct.",
+      "Both calculations returned the expected values.",
+      "The conversion wrote both values to the terminal."
+    ],
+    "correct": 1,
+    "explanation": "The assertions compare return values at two temperatures. Displaying a result in this notebook is separate from printing inside the function. Try a third input such as −40."
+  },
+  "history": {
+    "title": "Before there was a compiler",
+    "lead": "Imagine changing one mathematical formula and having to work out the machine instructions again. Early programmers did this by hand. Assemblers let them use names for operations and locations. Translating an entire formula posed a harder question. Would the machine choose instructions as well as a human?",
+    "steps": [
+      [
+        "1952",
+        "A-0",
+        "Grace Hopper",
+        "Remington Rand · UNIVAC",
+        "https://www.computerhistory.org/revolution/early-computer-companies/5/117",
+        "Hopper’s system assembled programs from stored routines. People called it a compiler at the time. Much of its work now falls under linking and loading."
+      ],
+      [
+        "1957",
+        "FORTRAN",
+        "John Backus",
+        "IBM",
+        "https://www.ibm.com/history/john-backus",
+        "Backus led a team including Lois Haibt and David Sayre. Its optimizing compiler made writing formulas practical on the IBM 704. In the three examples below, notice how little the formula itself has changed.",
+        "https://www.ibm.com/history/fortran"
+      ],
+      [
+        "1989",
+        "Python",
+        "Guido van Rossum",
+        "CWI · Amsterdam",
+        "https://gvanrossum.github.io/",
+        "Van Rossum began with an interpreter. An interactive prompt made small experiments easy. A modern implementation can compile to bytecode and interpret that bytecode in the same session.",
+        "https://www.python.org/doc/essays/foreword/"
+      ],
+      [
+        "2010s onward",
+        "Unison · What identifies a function?",
+        "Paul Chiusano and Rúnar Bjarnason",
+        "Unison language creators · Unison Computing",
+        "https://www.unison-lang.org/about-us/",
+        "Imagine renaming double to twice without changing its body. In Unison, a definition has an identity derived from its structure and dependencies. The name is a label. A rename preserves the identity, while changing x + x to x + x + x creates a different definition. That distinction matters when deciding which compiled results can be reused.",
+        "https://www.unison-lang.org/docs/the-big-idea/"
+      ]
+    ],
+    "example": "FORTRAN   Y = 2 * X + 3\nPython    y = 2 * x + 3\nBlood     let y = 2 * x + 3",
+    "seconds": 3466,
+    "line": 414,
+    "lesson": 1,
+    "note": "Langton recalls starting the compiler in Rust and explains why the time between a change and its result mattered to him.",
+    "ask": "Rename double in both cells 4 and 5, then change its body. Which edit changes the calculation? This notebook replays edited source, so both edits can trigger work here.",
+    "also": [
+      {
+        "seconds": 942,
+        "line": 210,
+        "lesson": 1,
+        "note": "Unison gave Langton an idea for Blood. Could the compiler cache work and test results one definition at a time? He says the team kept a file-based approach because it was fast enough at the time of the interview."
+      }
+    ]
+  }
+}

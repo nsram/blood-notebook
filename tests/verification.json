@@ -1,0 +1,488 @@
+{
+  "version": "0.0.25",
+  "report": [
+    {
+      "id": "m01-1",
+      "ok": true,
+      "kind": "value",
+      "type": "str",
+      "value": "Hello, Blood!"
+    },
+    {
+      "id": "m01-2",
+      "ok": true,
+      "kind": "value",
+      "type": "bool",
+      "value": "true"
+    },
+    {
+      "id": "m01-3",
+      "ok": true,
+      "kind": "value",
+      "type": "i64",
+      "value": "14"
+    },
+    {
+      "id": "m01-4",
+      "ok": true,
+      "kind": "defined",
+      "type": "",
+      "value": "defined double"
+    },
+    {
+      "id": "m01-5",
+      "ok": true,
+      "kind": "value",
+      "type": "i64",
+      "value": "12"
+    },
+    {
+      "id": "m01-6",
+      "ok": true,
+      "kind": "pass",
+      "type": "",
+      "value": "pass water"
+    },
+    {
+      "id": "M01.bloodnb-starter",
+      "ok": true,
+      "kind": "failed",
+      "type": "",
+      "value": "assertion_failed"
+    },
+    {
+      "id": "M01.bloodnb-solution",
+      "ok": true,
+      "kind": "pass",
+      "type": "",
+      "value": "pass Practice 1"
+    },
+    {
+      "id": "m02-1",
+      "ok": true,
+      "kind": "value",
+      "type": "(i64, i64)",
+      "value": "(10, 15)"
+    },
+    {
+      "id": "m02-2",
+      "ok": true,
+      "kind": "value",
+      "type": "(i64, f64)",
+      "value": "(2, 2.5)"
+    },
+    {
+      "id": "m02-3",
+      "ok": true,
+      "kind": "value",
+      "type": "str",
+      "value": "freezing"
+    },
+    {
+      "id": "m02-4",
+      "ok": true,
+      "kind": "value",
+      "type": "bool",
+      "value": "false"
+    },
+    {
+      "id": "m02-5",
+      "ok": true,
+      "kind": "value",
+      "type": "(str, str, str)",
+      "value": "(retry, pass, pass)"
+    },
+    {
+      "id": "M02.bloodnb-starter",
+      "ok": true,
+      "kind": "failed",
+      "type": "",
+      "value": "assertion_failed"
+    },
+    {
+      "id": "M02.bloodnb-solution",
+      "ok": true,
+      "kind": "pass",
+      "type": "",
+      "value": "pass Practice 2"
+    },
+    {
+      "id": "m03-1",
+      "ok": true,
+      "kind": "value",
+      "type": "i64",
+      "value": "9"
+    },
+    {
+      "id": "m03-2",
+      "ok": true,
+      "kind": "value",
+      "type": "(i64, bool)",
+      "value": "(8, false)"
+    },
+    {
+      "id": "m03-3",
+      "ok": true,
+      "kind": "value",
+      "type": "i64",
+      "value": "81"
+    },
+    {
+      "id": "m03-4",
+      "ok": true,
+      "kind": "value",
+      "type": "(i64, i64)",
+      "value": "(81, 1)"
+    },
+    {
+      "id": "m03-5",
+      "ok": true,
+      "kind": "pass",
+      "type": "",
+      "value": "pass small powers"
+    },
+    {
+      "id": "M03.bloodnb-starter",
+      "ok": true,
+      "kind": "failed",
+      "type": "",
+      "value": "assertion_failed"
+    },
+    {
+      "id": "M03.bloodnb-solution",
+      "ok": true,
+      "kind": "pass",
+      "type": "",
+      "value": "pass Practice 3"
+    },
+    {
+      "id": "m04-1",
+      "ok": true,
+      "kind": "value",
+      "type": "Reading",
+      "value": "Reading { sensor: 7, degrees: -3 }"
+    },
+    {
+      "id": "m04-2",
+      "ok": true,
+      "kind": "value",
+      "type": "(Temperature, Temperature)",
+      "value": "(Temperature.Celsius { 0: 0 }, Temperature.Fahrenheit { 0: 32 })"
+    },
+    {
+      "id": "m04-3",
+      "ok": true,
+      "kind": "value",
+      "type": "Vec<i64>",
+      "value": "[0, 4, 8]"
+    },
+    {
+      "id": "m04-4",
+      "ok": true,
+      "kind": "value",
+      "type": "(bool, bool)",
+      "value": "(true, true)"
+    },
+    {
+      "id": "m04-5",
+      "ok": true,
+      "kind": "value",
+      "type": "Expr",
+      "value": "Expr.Mul { 0: Expr.Add { 0: Expr.X, 1: Expr.Num { 0: 3 } }, 1: Expr.Num { 0: 2 } }"
+    },
+    {
+      "id": "M04.bloodnb-starter",
+      "ok": true,
+      "kind": "failed",
+      "type": "",
+      "value": "assertion_failed"
+    },
+    {
+      "id": "M04.bloodnb-solution",
+      "ok": true,
+      "kind": "pass",
+      "type": "",
+      "value": "pass Practice 4"
+    },
+    {
+      "id": "m05-1",
+      "ok": true,
+      "kind": "value",
+      "type": "(str, str, str)",
+      "value": "(below zero, recorded, missing)"
+    },
+    {
+      "id": "m05-2",
+      "ok": true,
+      "kind": "value",
+      "type": "(bool, bool)",
+      "value": "(true, false)"
+    },
+    {
+      "id": "m05-3",
+      "ok": true,
+      "kind": "value",
+      "type": "i64",
+      "value": "14"
+    },
+    {
+      "id": "m05-4",
+      "ok": true,
+      "kind": "pass",
+      "type": "",
+      "value": "pass same meaning"
+    },
+    {
+      "id": "M05.bloodnb-starter",
+      "ok": true,
+      "kind": "failed",
+      "type": "",
+      "value": "assertion_failed"
+    },
+    {
+      "id": "M05.bloodnb-solution",
+      "ok": true,
+      "kind": "pass",
+      "type": "",
+      "value": "pass Practice 5"
+    },
+    {
+      "id": "m06-1",
+      "ok": true,
+      "kind": "value",
+      "type": "Vec<i64>",
+      "value": "[4, 0, 9, 25]"
+    },
+    {
+      "id": "m06-2",
+      "ok": true,
+      "kind": "value",
+      "type": "Vec<i64>",
+      "value": "[0, 3, 5]"
+    },
+    {
+      "id": "m06-3",
+      "ok": true,
+      "kind": "value",
+      "type": "(i64, u64)",
+      "value": "(6, 4)"
+    },
+    {
+      "id": "m06-4",
+      "ok": true,
+      "kind": "value",
+      "type": "i64",
+      "value": "30"
+    },
+    {
+      "id": "m06-5",
+      "ok": true,
+      "kind": "value",
+      "type": "(i64, i64)",
+      "value": "(14, 5)"
+    },
+    {
+      "id": "M06.bloodnb-starter",
+      "ok": true,
+      "kind": "failed",
+      "type": "",
+      "value": "assertion_failed"
+    },
+    {
+      "id": "M06.bloodnb-solution",
+      "ok": true,
+      "kind": "pass",
+      "type": "",
+      "value": "pass Practice 6"
+    },
+    {
+      "id": "m07-1",
+      "ok": true,
+      "kind": "value",
+      "type": "(i64, i64)",
+      "value": "(13, 5)"
+    },
+    {
+      "id": "m07-2",
+      "ok": true,
+      "kind": "value",
+      "type": "i64",
+      "value": "18"
+    },
+    {
+      "id": "m07-3",
+      "ok": true,
+      "kind": "value",
+      "type": "(u64, u64)",
+      "value": "(100, 0)"
+    },
+    {
+      "id": "m07-4",
+      "ok": true,
+      "kind": "pass",
+      "type": "",
+      "value": "pass fixed time"
+    },
+    {
+      "id": "m07-5",
+      "ok": true,
+      "kind": "value",
+      "type": "(bool, bool)",
+      "value": "(false, true)"
+    },
+    {
+      "id": "M07.bloodnb-starter",
+      "ok": true,
+      "kind": "failed",
+      "type": "",
+      "value": "assertion_failed"
+    },
+    {
+      "id": "M07.bloodnb-solution",
+      "ok": true,
+      "kind": "pass",
+      "type": "",
+      "value": "pass Practice 7"
+    },
+    {
+      "id": "m08-1",
+      "ok": true,
+      "kind": "pass",
+      "type": "",
+      "value": "pass missing or present"
+    },
+    {
+      "id": "m08-2",
+      "ok": true,
+      "kind": "value",
+      "type": "(bool, bool, bool)",
+      "value": "(true, true, false)"
+    },
+    {
+      "id": "m08-3",
+      "ok": true,
+      "kind": "value",
+      "type": "f64",
+      "value": "1.5"
+    },
+    {
+      "id": "m08-4",
+      "ok": true,
+      "kind": "value",
+      "type": "f64",
+      "value": "8.0"
+    },
+    {
+      "id": "m08-5",
+      "ok": true,
+      "kind": "value",
+      "type": "Vec<f64>",
+      "value": "[20.0, 12.5, 14.666666666666668, 26.75]"
+    },
+    {
+      "id": "m08-6",
+      "ok": true,
+      "kind": "value",
+      "type": "(u64, u64)",
+      "value": "(2, 1)"
+    },
+    {
+      "id": "m08-7",
+      "ok": true,
+      "kind": "pass",
+      "type": "",
+      "value": "pass two groups"
+    },
+    {
+      "id": "M08.bloodnb-starter",
+      "ok": true,
+      "kind": "failed",
+      "type": "",
+      "value": "assertion_failed"
+    },
+    {
+      "id": "M08.bloodnb-solution",
+      "ok": true,
+      "kind": "pass",
+      "type": "",
+      "value": "pass Practice 8"
+    },
+    {
+      "id": "m09-1",
+      "ok": true,
+      "kind": "pass",
+      "type": "",
+      "value": "pass first booking"
+    },
+    {
+      "id": "m09-2",
+      "ok": true,
+      "kind": "value",
+      "type": "(u64, u64, u64)",
+      "value": "(1, 2, 3)"
+    },
+    {
+      "id": "m09-3",
+      "ok": true,
+      "kind": "pass",
+      "type": "",
+      "value": "pass last seat and full room"
+    },
+    {
+      "id": "m09-4",
+      "ok": true,
+      "kind": "pass",
+      "type": "",
+      "value": "pass capacity property"
+    },
+    {
+      "id": "m09-5",
+      "ok": true,
+      "kind": "pass",
+      "type": "",
+      "value": "pass known attendance"
+    },
+    {
+      "id": "m09-6",
+      "ok": true,
+      "kind": "value",
+      "type": "u64",
+      "value": "2"
+    },
+    {
+      "id": "m09-7",
+      "ok": true,
+      "kind": "value",
+      "type": "Vec<u64>",
+      "value": "[0, 1, 2, 3]"
+    },
+    {
+      "id": "m09-8",
+      "ok": true,
+      "kind": "value",
+      "type": "(Vec<u64>, Vec<u64>)",
+      "value": "([1, 0, 2, 0, 3, 1], [1, 0, 2, 0, 2, 1])"
+    },
+    {
+      "id": "m09-9",
+      "ok": true,
+      "kind": "pass",
+      "type": "",
+      "value": "pass capacity invariant"
+    },
+    {
+      "id": "M09.bloodnb-starter",
+      "ok": true,
+      "kind": "failed",
+      "type": "",
+      "value": "assertion_failed"
+    },
+    {
+      "id": "M09.bloodnb-solution",
+      "ok": true,
+      "kind": "pass",
+      "type": "",
+      "value": "pass Practice 9"
+    }
+  ]
+}

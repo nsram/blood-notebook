@@ -1,0 +1,157 @@
+{
+  "format": "blood-browser-notebook",
+  "version": 1,
+  "id": "blood-m06-1",
+  "module": 6,
+  "title": "Higher-order programming",
+  "aim": "Transform and filter data, accumulate a result and use the same traversal to answer two different questions.",
+  "cells": [
+    {
+      "id": "m06-1-note",
+      "type": "markdown",
+      "source": "## Transform every element\n\nA map keeps the order and count of observations. Each output replaces one input. The closure supplies the transformation.\n\n**Predict**  What happens to the negative reading when it is squared?"
+    },
+    {
+      "id": "m06-1",
+      "type": "code",
+      "source": "let samples: Vec<i64> = [-2, 0, 3, 5]\n// %%\nsamples.map { x => x * x }",
+      "why": "The output has four elements. Squaring loses the sign, so different inputs may now look identical.",
+      "task": "Replace the square with a translation by 2. Does the transformation preserve order by value?",
+      "expected": "[4, 0, 9, 25]"
+    },
+    {
+      "id": "m06-2-note",
+      "type": "markdown",
+      "source": "## Keep what passes\n\nFiltering chooses which original readings to keep. The predicate returns a Boolean for each one.\n\n**Predict**  Does the output still include zero?"
+    },
+    {
+      "id": "m06-2",
+      "type": "code",
+      "source": "samples.filter { x => x >= 0 }",
+      "why": "The predicate explicitly includes equality. A filter may return fewer elements, while a map preserves the number of elements.",
+      "task": "Replace the test with `x > 0`. Then choose a threshold that removes everything.",
+      "expected": "[0, 3, 5]"
+    },
+    {
+      "id": "m06-3-note",
+      "type": "markdown",
+      "source": "## Reduce to a summary\n\nA fold begins with a seed. Each step receives the running result and one observation. A zero seed is the identity for addition.\n\n**Predict**  What would a fold with no elements return?"
+    },
+    {
+      "id": "m06-3",
+      "type": "code",
+      "source": "(samples.fold(0i64) { acc, x => acc + x }, samples.len())",
+      "why": "The four elements sum to 6. With no elements, the fold returns the seed unchanged.",
+      "task": "Change the seed to 10. Which part of the pair changes?",
+      "expected": "6"
+    },
+    {
+      "id": "m06-4-note",
+      "type": "markdown",
+      "source": "## Capture a target\n\nA closure passed directly to a function can read the surrounding target. Square each residual and then add. The target controls how error is measured.\n\n**Predict**  Is 2 a better single center than 0 for these readings?"
+    },
+    {
+      "id": "m06-4",
+      "type": "code",
+      "source": "{\n    let target = 2i64\n    let losses = samples.map { x => (x - target) * (x - target) }\n    losses.fold(0i64) { acc, loss => acc + loss }\n}",
+      "why": "At 2 the squared deviations are 16, 4, 1 and 9. At 0 they sum to 38. Passing a closure here does not require storing a captured function for later.",
+      "task": "Try targets 1 and 3. Which integer targets tie?",
+      "expected": "30"
+    },
+    {
+      "id": "m06-5-note",
+      "type": "markdown",
+      "source": "## Lab · One traversal, two answers\n\nReturn to the formula `(x + 3) * 2` from modules 4 and 5. A tree fold supplies one function for each leaf and another to combine child results. Read the two calls to `walk` first. The first evaluates the formula and the second counts nodes.\n\n**Predict**  What will change if the value of x doubles?"
+    },
+    {
+      "id": "m06-5",
+      "type": "code",
+      "source": "enum Expr { Num(i64), X, Add(Expr, Expr), Mul(Expr, Expr) }\n// %%\nenum Op { Plus, Times }\n// %%\nfn walk(e: Expr, x: i64, leaf: i64 -> i64, join: (Op, i64, i64) -> i64) -> i64 {\n    match e {\n        .Num(n) => leaf(n),\n        .X => leaf(x),\n        .Add(a, b) => join(.Plus, walk(a, x, leaf, join), walk(b, x, leaf, join)),\n        .Mul(a, b) => join(.Times, walk(a, x, leaf, join), walk(b, x, leaf, join))\n    }\n}\n// %%\n{\n    let t = Expr.Mul(.Add(.X, .Num(3)), .Num(2))\n    let value = walk(t, 4, { n => n }) { op, a, b =>\n        match op { .Plus => a + b, .Times => a * b }\n    }\n    let size = walk(t, 4, { _ => 1 }) { _, a, b => 1 + a + b }\n    (value, size)\n}",
+      "why": "At x = 4 the expression gives 14. To find its size, replace every leaf by 1 and count each operator once. Three leaves and two operators make five nodes. Both calls visit the same tree.",
+      "task": "Change the two arguments for x from 4 to 8. Then change the second combining function to count leaves alone.",
+      "expected": "(14, 5)"
+    }
+  ],
+  "practice": {
+    "title": "Count positive values",
+    "prompt": "Count strictly positive readings in a vector, including repeated values.",
+    "starter": "fn positive(xs: Vec<i64>) -> u64 { xs.len() }",
+    "hint": "Filter first, then ask for the new length.",
+    "solution": "fn positive(xs: Vec<i64>) -> u64 { xs.filter { x => x > 0 }.len() }",
+    "test": "test \"Practice 6\" {\n    assert positive([]) == 0\n    assert positive([0, -3]) == 0\n    assert positive([-1, 3, 3, 4]) == 3\n}",
+    "explain": "Zero is excluded. The filter retains duplicates, so the two threes count twice."
+  },
+  "review": {
+    "question": "Replace x = 4 by x = 8 in both calls to the tree fold. What pair should the program return?",
+    "options": [
+      "(22, 5)",
+      "(14, 5)",
+      "(22, 9)"
+    ],
+    "correct": 0,
+    "explanation": "The first call evaluates (8 + 3) × 2. The second counts three leaves and two operators. Changing a leaf value leaves the tree shape intact."
+  },
+  "history": {
+    "title": "When the caller supplies the operation",
+    "lead": "Imagine a sorting routine that works only on names. You could copy it to sort by date, or let the caller supply the comparison. The same choice arises when a program visits every node of a formula.",
+    "steps": [
+      [
+        "1987 onward",
+        "Haskell",
+        "Haskell design committee",
+        "Multi-institutional · including Paul Hudak at Yale and John Hughes at Glasgow and Chalmers",
+        "https://www.haskell.org/onlinereport/preface-jfp.html",
+        "A committee brought several lines of research on lazy functional languages together. Functions such as map and fold let a traversal accept an operation chosen by the caller."
+      ],
+      [
+        "1995",
+        "JavaScript",
+        "Brendan Eich",
+        "Netscape",
+        "https://brendaneich.com/",
+        "Browser callbacks put functions into everyday web programming. Array methods later made the same pattern familiar for data transformation.",
+        "https://wirfs-brock.com/allen/posts/866"
+      ],
+      [
+        "Early 2000s",
+        "Scala",
+        "Martin Odersky",
+        "EPFL · Lausanne",
+        "https://github.com/odersky",
+        "Scala collections brought transformations and folds into an object-oriented setting on the JVM. A method call can take a small function as its argument.",
+        "https://www.scala-lang.org/governance/"
+      ],
+      [
+        "2000s",
+        "C#",
+        "Anders Hejlsberg and the language team",
+        "Microsoft",
+        "https://devblogs.microsoft.com/typescript/author/andersh/",
+        "In C#, LINQ’s Select can take a function that converts each input into one output. The libraries differ in when they actually perform the work."
+      ],
+      [
+        "2010s onward",
+        "ZIO · Composing effects in Scala",
+        "John A. De Goes and contributors",
+        "ZIO project · Scala ecosystem",
+        "https://degoes.net/articles/zio-history",
+        "ZIO[R, E, A] describes work that requires an environment R, can fail with E and succeeds with A. Use map when the next step transforms a value. Use flatMap when that step chooses another effect, such as looking up a guest and then checking their reservation.",
+        "https://zio.dev/reference/core/zio/"
+      ]
+    ],
+    "example": "Haskell      map (\\x -> x * x) xs\nJavaScript   xs.map(x => x * x)\nScala        xs.map(x => x * x)\nC#           xs.Select(x => x * x)\nBlood        xs.map { x => x * x }",
+    "seconds": 2519,
+    "line": 342,
+    "lesson": 7,
+    "note": "Langton draws on his experience with ZIO Prelude. He separates flatMap into mapping and flattening, then asks how a library should choose its basic operations.",
+    "ask": "In walk, what does the traversal decide, and what do the leaf and join functions decide?",
+    "also": [
+      {
+        "seconds": 2468,
+        "line": 334,
+        "lesson": 7,
+        "note": "Looking back on Haskell and Scala, Langton recalls working on ZIO Prelude. His question is practical. Which abstractions make a program easier to build, and which ones require a reader to learn a vocabulary before seeing the idea?"
+      }
+    ]
+  }
+}

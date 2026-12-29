@@ -1,0 +1,132 @@
+{
+  "format": "blood-browser-notebook",
+  "version": 1,
+  "id": "blood-m02-1",
+  "module": 2,
+  "title": "Expressions and decisions",
+  "aim": "Trace evaluation order, inspect a branch and find a bug at an exact boundary.",
+  "cells": [
+    {
+      "id": "m02-1-note",
+      "type": "markdown",
+      "source": "## A local value can change\n\nBlood permits assignment to a local `let` binding. Saving its earlier integer value under a separate name lets you compare the two.\n\n**Predict**  Which value changes when the second line of arithmetic runs?"
+    },
+    {
+      "id": "m02-1",
+      "type": "code",
+      "source": "{\n    let points = 10i64\n    let before = points\n    points += 5\n    (before, points)\n}",
+      "why": "The pair keeps the integer copied before assignment and the current value. Parameter access is a separate issue, explored in Module 7.",
+      "task": "Change the final line to `points - before`.",
+      "expected": "(10, 15)"
+    },
+    {
+      "id": "m02-2-note",
+      "type": "markdown",
+      "source": "## A midpoint can disappear\n\nInteger division discards the fractional part. Computing the same midpoint using two number types makes the effect visible.\n\n**Predict**  What does each half of the pair contain?"
+    },
+    {
+      "id": "m02-2",
+      "type": "code",
+      "source": "((2i64 + 3) / 2, (2.0f64 + 3.0) / 2.0)",
+      "why": "With integer operands the lost half cannot be recovered by converting the result afterward.",
+      "task": "Use 3 and 5. Why do both representations now give the same numerical answer?",
+      "expected": "(2, 2.5)"
+    },
+    {
+      "id": "m02-3-note",
+      "type": "markdown",
+      "source": "## A branch can return a value\n\nIn Blood an `if` expression can supply the right side of a binding. The alternatives must agree on a type.\n\n**Predict**  At exactly zero, which description is chosen?"
+    },
+    {
+      "id": "m02-3",
+      "type": "code",
+      "source": "{\n    let t = 0i64\n    let description = if t <= 0 { \"freezing\" } else { \"above zero\" }\n    description\n}",
+      "why": "Equality belongs to the first branch. Both alternatives produce a string, so the binding has type `str`.",
+      "task": "Replace the second string with `1i64`. Explain why the compiler checks even the unchosen branch.",
+      "expected": "freezing"
+    },
+    {
+      "id": "m02-4-note",
+      "type": "markdown",
+      "source": "## Stop before dividing\n\nLogical AND evaluates from left to right. A false left operand determines the result immediately.\n\n**Predict**  Is division by zero reached?"
+    },
+    {
+      "id": "m02-4",
+      "type": "code",
+      "source": "{\n    let count = 0i64\n    count != 0 && 20 / count > 2\n}",
+      "why": "The first comparison is false. The second expression never runs. Ordering conditions matters if later operations have preconditions.",
+      "task": "Set count to 4 and then 10. Which comparison determines the answer?",
+      "expected": "false"
+    },
+    {
+      "id": "m02-5-note",
+      "type": "markdown",
+      "source": "## Lab · The exact cutoff\n\nCheck a threshold just below, exactly on and just above the cutoff. Each input probes a different part of the decision.\n\n**Predict**  Which case would detect a change from `>=` to `>`?"
+    },
+    {
+      "id": "m02-5",
+      "type": "code",
+      "source": "fn grade(score: u64) -> str {\n    if score >= 80 { \"pass\" } else { \"retry\" }\n}\n// %%\n(grade(79), grade(80), grade(81))",
+      "why": "Only 80 changes sides when the equality sign disappears. This is why a single boundary test can outperform many typical cases.",
+      "task": "Add a distinction for 90 and above. Test 89, 90 and 91.",
+      "expected": "pass"
+    }
+  ],
+  "practice": {
+    "title": "Keep the endpoints",
+    "prompt": "Write `inside` for the closed interval from 10 to 20.",
+    "starter": "fn inside(n: i64) -> bool { n > 10 && n < 20 }",
+    "hint": "Closed intervals contain both endpoints.",
+    "solution": "fn inside(n: i64) -> bool { n >= 10 && n <= 20 }",
+    "test": "test \"Practice 2\" {\n    assert !inside(9)\n    assert inside(10)\n    assert inside(15)\n    assert inside(20)\n    assert !inside(21)\n}",
+    "explain": "Both inequalities must include equality. The two outside examples guard against returning true unconditionally."
+  },
+  "review": {
+    "question": "Which score distinguishes a passing rule of `score >= 80` from `score > 80`?",
+    "options": [
+      "79",
+      "81",
+      "80"
+    ],
+    "correct": 2,
+    "explanation": "At 80, the first rule passes the student and the second asks them to retry. The two rules agree on both neighboring scores."
+  },
+  "history": {
+    "title": "Where does a decision leave its answer?",
+    "lead": "When a temperature hits zero, the program must choose a label. One design jumps to the code that assigns the label. Another lets the choice itself produce a value. Both still have to settle who gets zero.",
+    "steps": [
+      [
+        "1958 onward",
+        "Lisp",
+        "John McCarthy",
+        "MIT · Lisp project",
+        "https://www-formal.stanford.edu/jmc/",
+        "McCarthy developed conditional expressions while working on symbolic computation. A selected branch could supply an answer to a larger expression.",
+        "https://www-formal.stanford.edu/jmc/history/lisp/node2.html"
+      ],
+      [
+        "Early 1970s",
+        "C",
+        "Dennis Ritchie",
+        "Bell Labs",
+        "https://cm-bell-labs.github.io/who/dmr/",
+        "C programmers could use an if statement to control what happened next or the conditional operator to select a value. Both remain useful.",
+        "https://cm-bell-labs.github.io/who/dmr/chist.html"
+      ],
+      [
+        "1970s",
+        "SQL",
+        "Donald Chamberlin and Raymond Boyce",
+        "IBM · San Jose",
+        "https://www.ibm.com/history/relational-database",
+        "The designers of SEQUEL worked on relational queries. Modern SQL lets CASE choose a value for each row. A missing temperature needs separate attention because its comparison can be unknown."
+      ]
+    ],
+    "example": "C       t <= 0 ? \"ice\" : \"water\"\nSQL     CASE WHEN t <= 0 THEN 'ice' ELSE 'water' END\nBlood   if t <= 0 { \"ice\" } else { \"water\" }",
+    "seconds": 4085,
+    "line": 444,
+    "lesson": 9,
+    "note": "Langton distinguishes a change confined to one function from a change to a value that another function handed you.",
+    "ask": "In cell 1, why does changing points leave before unchanged? How would you explain that to someone who expects let to mean immutable?"
+  }
+}

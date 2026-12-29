@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; worker-src blob:; img-src data: blob:; font-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Blood Notebook</title>
+<link rel="icon" href="@@ICON@@">
+<style>@@CSS@@</style>
+</head><body>
+<header class="topbar"><div class="topbar-inner">
+<div class="brand"><img src="@@ICON@@" alt="" width="34" height="38">Blood Notebook</div>
+<button class="compact" id="mobile-menu" aria-expanded="false">Modules</button>
+<nav class="toolbar" aria-label="Notebook controls">
+<div class="toolbar-group files"><button id="new-notebook">New</button><button id="open-notebook">Open</button><button id="close-notebook" hidden>Close</button><button id="download-notebook">Save</button><button id="save-as-notebook">Save as…</button><button id="export-html">Export HTML</button></div>
+<div class="toolbar-spacer"></div><div id="runtime-status" class="status" role="status"><span class="status-dot"></span><span id="runtime-status-text">Starting…</span></div>
+<div class="toolbar-group"><button id="run-all" class="primary" disabled>Run all</button><button id="stop-runtime">Restart</button><button id="clear-outputs">Clear outputs</button></div>
+</nav>
+<button id="help-button" title="Help and licenses" aria-label="Help">?</button>
+</div></header>
+<div class="frame">
+<aside id="side" aria-label="Course">
+  <div class="sidecaption">Course notebook</div>
+  <input type="search" id="search" autocomplete="off" placeholder="Search lessons…" aria-label="Find a module or topic">
+  <nav id="modules" aria-label="Select a module"></nav>
+  <div id="matches"></div>
+  <div id="courseprogress"></div>
+  <div id="offline-badge"><span class="offline-dot"></span> Blood @@VERSION@@ &nbsp;·&nbsp; <span id="offline-label">Offline</span></div>
+  <p class="footnote">Code runs in this browser.<br>Save a copy to keep your edits.</p>
+</aside>
+<main>
+<div class="eyebrow"><span id="context"></span><div class="notebook-meta"><span id="notebook-source"></span><span id="save-state">Saved locally</span></div></div>
+<div class="title-row"><label class="sr-only" for="notebook-title">Notebook title</label><input id="notebook-title" value="Blood Notebook" autocomplete="off"></div>
+<div id="intro"></div><div id="history"></div>
+<div class="session-note"><span><kbd>Shift</kbd> + <kbd>Enter</kbd> to run and advance</span><button id="restore">Reset lesson</button></div>
+<div id="runtime-message" class="runtime-message" role="alert"></div>
+<div id="cells"></div>
+<div class="bottom-actions"><button id="add-code">+ Code</button><button id="add-markdown">+ Markdown</button></div>
+<details id="lean-lab" hidden>
+<summary>Lean 4 · Prove the booking rule for any capacity</summary>
+<p>Cell 9 checks six transitions for a two-seat room. Can the same rule work for a room of any size, including zero? Start with any count at or below capacity. After any finite sequence of bookings and cancellations, the count stays within capacity.</p>
+<ol>
+<li><strong>One step.</strong> A booking adds one only if there is space. Cancelling at zero stays at zero because subtraction on Lean natural numbers stops at zero. The <code>omega</code> tactic checks the arithmetic.</li>
+<li><strong>Base case.</strong> With no actions, the starting count is still safe.</li>
+<li><strong>Inductive step.</strong> Apply the one-step result, then apply the induction hypothesis to the remaining actions from the new count. Every prefix is itself a finite list, so the guarantee holds at every step.</li>
+</ol>
+<p><strong>Checked with Lean 4.12.0.</strong> This proof covers the model below. It assumes sequential actions. The Blood implementation is tested separately. Editing a Blood cell does not update the proof.</p>
+<div class="lean-actions"><button id="lean-copy">Copy proof</button><button id="lean-save">Save Booking.lean</button><a href="https://live.lean-lang.org/" target="_blank" rel="noopener noreferrer">Lean Playground ↗</a><span id="lean-msg" role="status"></span></div>
+<pre id="lean-source">@@LEAN@@</pre>
+<p><strong>Break the rule.</strong> Paste the proof into the online playground or run <code>lean Booking.lean</code> locally. Change <code>n &lt; capacity</code> to <code>n ≤ capacity</code>. At a full room, Lean would need to prove that one more guest still fits. Compare the failed goal with the path in cell 8.</p>
+</details>
+<div id="practice"></div><div id="advance"></div>
+<details id="timings" hidden><summary>Timing</summary><p id="timing-detail"></p></details>
+</main>
+</div>
+<input id="import-file" type="file" hidden accept=".bloodnb,application/json">
+<div id="undo-toast" class="undo-toast" role="status" hidden><span>Cell deleted.</span><button id="undo-delete">Undo</button></div>
+<dialog id="help-dialog" aria-labelledby="help-title">
+<button id="help-close" style="float:right">Close</button><h2 id="help-title">Using Blood Notebook</h2>
+<p>Choose a module and make a prediction. Click <b>Run</b> for one cell or <b>Run all</b> for a clean session. Open the explanation below a cell after you have tried it. The practice at the end uses its own tests.</p>
+<ul>
+<li><b>Shift + Enter</b> runs and advances. <b>Ctrl / ⌘ + Enter</b> runs in place. Double-click a note to edit it.</li>
+<li>Each code cell accepts a Blood REPL input, such as an expression, a definition, or a test. Separate multiple inputs with <code>// %%</code> on its own line. Try <code>:list</code> or <code>:type 1i64</code>.</li>
+<li>Earlier definitions carry forward. Running an earlier cell restarts the sequence up to that point. Changing code can replay earlier work. Old results are marked stale. <b>Clear outputs</b> hides the results. <b>Restart</b> resets the session. <b>Stop</b> interrupts the worker and preserves source.</li>
+<li><b>Save</b> downloads a source-only .bloodnb file. <b>Open</b> restores it as a separate copy. Use <b>Export HTML</b> for a complete offline notebook with the compiler included. Browser storage may be cleared or unavailable. Save work before changing devices or moving the HTML.</li>
+<li>Use <b>New</b> for scratch work. Save a portable copy before leaving it. Course drafts are restored per module when storage is available. A check by a module means you passed its practice.</li>
+</ul>
+<p>The compiler runs in a worker through WebAssembly. The interpreter simulates the clock and disk. Networking, native packages and native speed measurements are outside these lessons. The bundled compiler is memory intensive, so use one tab on a desktop browser.</p>
+<h3>Credits and version</h3>
+<p>Blood Notebook 0.3.2 · Blood @@VERSION@@ · Independent educational project. Adapted from the Scala 3 Core Notebook and its OCaml predecessor. Course structure inspired by <a href="https://fplaunchpad.org/ocaml_nptel/" target="_blank" rel="noopener">Functional Programming with OCaml</a>.</p>
+<p><a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">Blood</a> by Anomaly. Browser port by <a href="https://github.com/sigmaSd/blood-repl" target="_blank" rel="noopener">sigmaSd</a>. CodeMirror 5.65.18 provides the editor. No external assets or accounts required.</p>
+<details><summary>License notices</summary><pre id="licenses">@@LICENSES@@</pre></details>
+</dialog>
+<script id="embedded-notebook" type="application/json">@@INITIAL@@</script>
+<script id="core-examples" type="application/json">@@LESSONS@@</script>
+<script id="worker-src" type="text/plain">@@WORKER@@</script>
+<script id="wasm" type="text/plain">@@WASM@@</script>
+<script id="stdlib" type="text/plain">@@STD@@</script>
+<script>@@EDITOR@@</script>
+<script>@@ENGINE@@</script>
+<script>@@APP@@</script>
+</body></html>

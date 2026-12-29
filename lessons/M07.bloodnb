@@ -1,0 +1,159 @@
+{
+  "format": "blood-browser-notebook",
+  "version": 1,
+  "id": "blood-m07-1",
+  "module": 7,
+  "title": "Ownership, failures and services",
+  "aim": "Trace who can change a buffer, how failure travels and which services a caller must supply.",
+  "cells": [
+    {
+      "id": "m07-1-note",
+      "type": "markdown",
+      "source": "## Read without taking ownership\n\nAn ordinary parameter gives the function read access. A slice describes a region of a vector. Calling the helper leaves the original owner free to use the vector again.\n\n**Predict**  Will the same vector still be available for the second call?"
+    },
+    {
+      "id": "m07-1",
+      "type": "code",
+      "source": "fn sum(xs: [i64]) -> i64 {\n    let s = 0i64\n    for x in xs { s += x }\n    s\n}\n// %%\n{\n    let values: Vec<i64> = [8, 4, 1]\n    (sum(values), sum(values[1..3]))\n}",
+      "why": "The borrowed views expire after use. Neither call takes the underlying vector away from the owner.",
+      "task": "Try assigning to `xs[0]` inside sum. Read the diagnostic and restore the function.",
+      "expected": "(13, 5)"
+    },
+    {
+      "id": "m07-2-note",
+      "type": "markdown",
+      "source": "## Update and transfer\n\nAn exclusive borrow lets one helper edit a value. A move transfers the owner to another function. Both access choices are visible at the call site.\n\n**Predict**  Can the caller use values again after the last line?"
+    },
+    {
+      "id": "m07-2",
+      "type": "code",
+      "source": "fn add_sample(mut xs: Vec<i64>) { xs.push(9) }\n// %%\nfn consume(move xs: Vec<i64>) -> i64 { sum(xs) }\n// %%\n{\n    let values: Vec<i64> = [4, 5]\n    add_sample(mut values)\n    consume(move values)\n}",
+      "why": "After the exclusive borrow ends, the caller still owns the three readings. The final call consumes that ownership.",
+      "task": "Bind the result of consume to a name and try `values.len()` afterward. Then consider when a read borrow would suffice.",
+      "expected": "18"
+    },
+    {
+      "id": "m07-3-note",
+      "type": "markdown",
+      "source": "## Give a failure a type\n\nUse a dedicated failure for a rejected measurement. The symbol `?` propagates it to a handler. The fallback operator `??` supplies a replacement directly.\n\n**Predict**  What will happen to a reading of 101?"
+    },
+    {
+      "id": "m07-3",
+      "type": "code",
+      "source": "@derive(Copy, Show)\nstruct TooHigh { value: u64 }\n// %%\nfn accept(n: u64) -> u64 fails { TooHigh } {\n    if n > 100 { fail TooHigh { value: n } } else { n }\n}\n// %%\n{\n    let bounded = try { accept(101)? } catch { TooHigh { .. } => 100 }\n    (bounded, accept(101) ?? 0)\n}",
+      "why": "The same typed failure can have two recovery policies. One clips a measurement. The other substitutes zero. Neither policy belongs inside the validator.",
+      "task": "Set both inputs to exactly 100. Do the recovery policies matter then?",
+      "expected": "(100, 0)"
+    },
+    {
+      "id": "m07-4-note",
+      "type": "markdown",
+      "source": "## Request a clock\n\nThe signature records a dependency on a clock. A test supplies a fixed implementation so that passage of real time cannot make the assertion flaky.\n\n**Predict**  Does this test depend on your time zone?"
+    },
+    {
+      "id": "m07-4",
+      "type": "code",
+      "source": "fn stamp() -> u64 needs { std.sys.Clock } {\n    std.sys.Clock.now()\n}\n// %%\ntest \"fixed time\" {\n    provide { std.sys.Clock.Fixed } { assert stamp() == 0 }\n}",
+      "why": "The layer supplied by provide determines the observation. The caller can exercise time-dependent code without waiting.",
+      "task": "Remove the clock from the signature. Which piece of information is now missing?",
+      "expected": "pass fixed time"
+    },
+    {
+      "id": "m07-5-note",
+      "type": "markdown",
+      "source": "## Lab · Supply a policy\n\nA service gives a name to an operation. A layer implements that operation. The function using the service can keep its logic when the policy changes.\n\n**Predict**  Will a score of 79 meet this policy?"
+    },
+    {
+      "id": "m07-5",
+      "type": "code",
+      "source": "service Policy { fn threshold() -> u64; }\n// %%\nlayer Standard: Policy { fn threshold() -> u64 { 80 } }\n// %%\nfn passes(n: u64) -> bool needs { Policy } {\n    n >= Policy.threshold()\n}\n// %%\nprovide { Standard } { (passes(79), passes(80)) }",
+      "why": "The threshold lives in Standard. The classification rule is independent of the selected layer. In a project the interface and its implementations can live in separate namespaces.",
+      "task": "Change just the threshold to 75 and predict both answers before rerunning.",
+      "expected": "(false, true)"
+    }
+  ],
+  "practice": {
+    "title": "Borrow to append",
+    "prompt": "Append one zero reading using the exclusive borrow. Preserve all earlier readings.",
+    "starter": "fn append_zero(mut xs: Vec<i64>) { xs.push(1) }",
+    "hint": "A vector method automatically borrows its receiver for mutation.",
+    "solution": "fn append_zero(mut xs: Vec<i64>) { xs.push(0) }",
+    "test": "test \"Practice 7\" {\n    let items: Vec<i64> = [5, 6]\n    append_zero(mut items)\n    assert items.len() == 3\n    assert items[0] == 5\n    assert items[1] == 6\n    assert items[2] == 0\n}",
+    "explain": "The helper returns no new owner. The caller sees the additional item after its exclusive borrow ends."
+  },
+  "review": {
+    "question": "A caller needs a helper to append to a vector and then wants to inspect that same vector. Which parameter suits the helper?",
+    "options": [
+      "A read borrow.",
+      "An exclusive borrow with `mut`.",
+      "An ownership transfer with `move`."
+    ],
+    "correct": 1,
+    "explanation": "The exclusive borrow permits a write during the call. When the borrow ends, the caller still owns the vector. A move would require arranging to get ownership back."
+  },
+  "history": {
+    "title": "Who is responsible for a resource?",
+    "lead": "Suppose a function opens a file and hands it to a helper. Can the caller keep using it? Who closes it after an error? Memory reclamation, permission to modify a value and the duty to close a resource are three different problems.",
+    "steps": [
+      [
+        "1979 onward",
+        "C++",
+        "Bjarne Stroustrup",
+        "Bell Labs",
+        "https://www.stroustrup.com/bio.html",
+        "C++ ties cleanup to object lifetime through destructors. Later, unique_ptr made a common form of exclusive ownership explicit.",
+        "https://stroustrup.com/hopl2.pdf"
+      ],
+      [
+        "1990s",
+        "Java",
+        "James Gosling and the Java team",
+        "Sun Microsystems",
+        "https://computerhistory.org/profile/james-gosling/?alias=bio&person=james-gosling",
+        "Gosling designed Oak, the precursor to Java. Java uses garbage collection for memory. The later try-with-resources statement supplies a predictable closing point for files.",
+        "https://docs.oracle.com/javase/specs/jls/se7/html/jls-0-preface1.html"
+      ],
+      [
+        "2000s",
+        "Rust",
+        "Graydon Hoare",
+        "Personal project · subsequently backed by Mozilla",
+        "https://github.com/graydon",
+        "Moving a vector transfers responsibility for its contents. Borrowing lets a helper work with it temporarily. Rust programmers meet this distinction in ordinary function calls.",
+        "https://www.technologyreview.com/2023/02/14/1067869/rust-worlds-fastest-growing-programming-language/"
+      ],
+      [
+        "2010s onward",
+        "ZIO · Who closes the file?",
+        "John A. De Goes and contributors",
+        "ZIO project · Scala ecosystem",
+        "https://degoes.net/articles/zio-history",
+        "In Scala, ZIO.acquireRelease pairs acquiring a resource with a cleanup action. A Scope keeps track of that action and runs it when the scope closes. When a file read fails, the program can still release the file.",
+        "https://zio.dev/reference/resource/scope/"
+      ],
+      [
+        "2020s",
+        "Effect · Resource scopes in TypeScript",
+        "Michael Arnaldi and contributors",
+        "Effect project · TypeScript ecosystem",
+        "https://github.com/sponsors/mikearnaldi",
+        "Effect also ties cleanup to a scope. Compare that runtime responsibility with a linear type, which can require a program to consume a resource exactly once. A transfer of ownership still leaves someone responsible for the actual cleanup.",
+        "https://effect.website/docs/resource-management/scope/"
+      ]
+    ],
+    "example": "Rust    inspect(&values)       take(values)\nBlood   sum(values)            consume(move values)",
+    "seconds": 1867,
+    "line": 290,
+    "lesson": 5,
+    "note": "Langton uses a clock to explain how a caller chooses a service implementation. The notebook exercises that idea with a fixed clock.",
+    "ask": "In cell 2, who owns the vector after consume is called? In cell 4, who chooses the clock? Explain why supplying a dependency and transferring ownership are different operations.",
+    "also": [
+      {
+        "seconds": 604,
+        "line": 176,
+        "lesson": 4,
+        "note": "Langton names ZIO and Effect when explaining Blood’s approach to resource safety. He considered the runtime cost of keeping a collection of cleanup actions and favored linear types for this problem. The clock example above addresses a separate question of which service implementation to use."
+      }
+    ]
+  }
+}
