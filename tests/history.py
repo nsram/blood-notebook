@@ -9,7 +9,7 @@ with sync_playwright() as p:
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('request',lambda r:errors.append(r.url) if r.url.startswith(('http:','https:')) else None)
-    page.goto((root/'Blood-Notebook.html').as_uri())
+    page.goto((root/'index.html').as_uri())
     page.evaluate('async()=>{await window.initialization}')
     for n in range(1,10):
         page.locator(f'#modules [data-module="{n}"]').click()

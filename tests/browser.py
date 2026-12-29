@@ -3,7 +3,7 @@ import os,json,sys,time,tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parent.parent
-doc=root/'Blood-Notebook.html'
+doc=root/'index.html'
 browser_name=os.getenv('BROWSER','chromium')
 def test(p):
     opts={}

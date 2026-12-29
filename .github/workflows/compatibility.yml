@@ -36,6 +36,8 @@ jobs:
           set -eu
           if [ -d candidate ]; then cd candidate; else cd course; fi
           python build.py
+          node tests/payload.mjs
+          python tests/pages.py
           node tests/cells.mjs
           node tests/diagnostics.mjs
           python tests/browser.py

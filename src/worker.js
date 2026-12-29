@@ -3,17 +3,29 @@
 /*ENGINE*/
 let blood;
 async function unpack(data){
-  const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(data) : decode(data);
+  const bytes = decode(data);
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Response(stream,{headers:{'Content-Type':'application/wasm'}});
 }
+// Python b85 alphabet with slash substituted for the HTML delimiter.
 function decode(s) {
-  const out = new Uint8Array(s.length*3/4); let w=0;
-  for (let p=0;p<s.length;p+=65536) {
-    const a=atob(s.slice(p,p+65536));
-    for(let j=0;j<a.length;j++)out[w++]=a.charCodeAt(j);
+  const alphabet='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;/=>?@^_`{|}~';
+  const digit=new Int16Array(128).fill(-1);
+  for(let i=0;i<85;i++) digit[alphabet.charCodeAt(i)]=i;
+  if(s.length%5===1) throw Error('Truncated notebook payload');
+  const out=new Uint8Array(Math.floor(s.length*4/5));
+  for(let i=0,w=0;i<s.length;i+=5){
+    let value=0;
+    const count=Math.min(5,s.length-i);
+    for(let k=0;k<5;k++){
+      const d=k<count ? digit[s.charCodeAt(i+k)] : 84;
+      if(!(d>=0)) throw Error('Invalid notebook payload');
+      value=value*85+d;
+    }
+    if(value>0xffffffff) throw Error('Invalid notebook block');
+    for(let j=0;j<count-1;j++) out[w++]=value>>>(24-8*j);
   }
-  return out.subarray(0,w);
+  return out;
 }
 onmessage=async ({data})=>{
   try{

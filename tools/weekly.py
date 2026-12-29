@@ -39,7 +39,7 @@ def stage(target, tag, dist):
     digest = "sha512-" + base64.b64encode(hashlib.sha512(data).digest()).decode()
     if digest != dist["integrity"]:
         raise ValueError("npm digest mismatch")
-    shutil.copytree(ROOT, target, ignore=shutil.ignore_patterns(".git", "Blood-Notebook.html",
+    shutil.copytree(ROOT, target, ignore=shutil.ignore_patterns(".git", "index.html",
                                                                "blood-wasm", "__pycache__", ".venv"))
     engine = target / "vendor/blood-wasm"
     engine.mkdir(parents=True)

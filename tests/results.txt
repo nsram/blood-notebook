@@ -1,23 +1,15 @@
-Blood Notebook 0.3.2 | 29 December 2026 | Blood 0.0.25
-Linux, headless Chromium 158.0.8127.0. Other desktop platforms have not been verified.
-History panels tested on 0.3.2. Remaining results from 0.3.0 apply to unchanged cells and controls.
-Timings are single observations during parallel test runs.
+Blood Notebook 0.3.3 | 29 December 2026 | Blood 0.0.25
+Linux Chromium 158.0.8127.0 headless. The GitHub Pages subpath was simulated
+on loopback. No public deployment, macOS or Windows run was performed.
+Timing samples were collected during concurrent browser tests.
 
-Lean 4.12.0 checked examples/Booking.lean. Replacing the strict booking comparison with a non-strict one failed as intended.
+Payload and project URL
+wasm 8958415 bytes match
+stdlib 30091721 bytes match
+Project root served index.html, then ran Blood offline with no asset requests.
 
-Direct Blood engine
-51 starter cells matched expectations. All nine intentionally wrong practice
-answers failed assertions. All nine reference solutions passed. See verification.json.
-The final diagnostic checks the conditional move in Module 9.
-
-PASS cannot_mutate_immutable_borrow
-PASS use_after_move
-PASS service_wiring
-PASS recovered after errors
-PASS use_after_move
-
-Offline browser course tests
-Open to ready (ms) 8847
+Offline course
+Open to ready (ms) 5810
 158.0.8127.0 opened offline
 Module 1 6 passed
 Module 2 5 passed
@@ -32,22 +24,22 @@ Module 9 9 passed
 Path explorer and practice 9 checked
 No network requests or page errors
 
-Offline browser editing and persistence
-Open to ready (ms) 8771
+Editor, persistence and export
+Open to ready (ms) 5184
 158.0.8127.0 opened offline
 Practice checked
-First pair 2837 ms · clean session
-Repeat pair 1776 ms · clean session
-Edited pair 1953 ms · clean session
+First pair 1849 ms · clean session
+Repeat pair 1677 ms · clean session
+Edited pair 2332 ms · clean session
 Replay, edit and recovery checked
 Stop and restart checked
 Save and open checked
-Open to ready (ms) 3863
-Open to ready (ms) 3910
+Open to ready (ms) 1945
+Open to ready (ms) 2238
 Export, offline re-edit and autosave checked
 No network requests or page errors
 
-History panels, search and responsive layout
+History and Lean panel
 History 1 passed
 History 2 passed
 History 3 passed
@@ -61,6 +53,6 @@ Lean proof source and download match
 Haskell, Unison and ZIO search and timestamp checks passed
 Search, blank notebook, offline and mobile checks passed
 
-Edited rule smoke test
-Both safe after edit
-4 bookings after repair and mobile layout passed
+All lesson files, the test oracle, the Lean proof and the original Blood package
+are byte-identical to 0.3.2. Previous verification of those same files included
+all nine intentionally failing starters and all nine passing reference solutions.
