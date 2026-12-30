@@ -1,0 +1,15 @@
+fn pair_at(index: u64) -> Vec<i64> {
+    let row = 0i64
+    let col = 0i64
+    for step in 0..index {
+        if col == 0 {
+            col = row + 1
+            row = 0
+        } else {
+            row += 1
+            col -= 1
+        }
+    }
+    let pair: Vec<i64> = [row, col]
+    pair
+}

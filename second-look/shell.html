@@ -1,0 +1,74 @@
+
+<header><div class="wrap mast">
+<div class="brand">@@MARK@@<div>Second Look <small>Puzzles in Blood</small></div></div>
+<nav aria-label="Puzzles" class="pair" id="puzzles"></nav>
+<button id="map" class="plain">Course map</button>
+</div></header>
+<main class="wrap">
+<section class="hero" id="hero"><div><div class="eyebrow" id="kicker"></div><h1 id="title"></h1><p id="sub"></p></div>
+<div class="art" id="art2" hidden>@@TICKET@@</div><div class="art" id="art0">@@RAIL@@</div><div class="art" id="art1" hidden>@@SIX@@</div>
+</section>
+<nav class="companions" id="related-notes" aria-label="Related language lessons"></nav>
+<div id="whys">@@WHY@@</div>
+<nav class="tabs" aria-label="Ways to explore"><button id="s0">Play by hand</button><button id="s1">Run in Blood</button><button id="s2">Change the rule</button></nav>
+<section class="stage" id="stage">
+<div class="work">
+<div id="play">
+@@DIGITS@@
+<div id="rail">
+<h2>Add a stop to make the screens disagree.</h2>
+<p>A train sends a letter whenever it checks in. Two A’s in a row mean it’s still at A. After a visit to B, another A means the train came back.</p>
+<div class="board"><div class="row"><span>Radio</span><div class="tiles" id="raw"></div></div>
+<div class="row"><span>Screen 1</span><div class="tiles" id="one"></div></div>
+<div class="row"><span>Screen 2</span><div class="tiles" id="two"></div></div></div>
+<div class="controls"><div class="chips"><span class="small">Send</span><button data-add="A">A</button><button data-add="B">B</button><button data-add="C">C</button></div>
+<div class="chips"><button id="undo0" class="plain">Undo</button><button id="reset0" class="plain">Start over</button></div></div>
+</div>
+<div id="merge" hidden>
+<h2>Build one ordered row. Keep every tile.</h2>
+<p>Both rows start in order. Only the front tile of each row is available. The first three moves are done for you.</p>
+<div class="board"><div class="row"><span>Top</span><div class="tiles" id="topRow"></div></div>
+<div class="row"><span>Bottom</span><div class="tiles" id="lowRow"></div></div>
+<div class="row"><span>Output</span><div class="tiles" id="merged"></div></div></div>
+<div class="controls"><div class="chips"><button id="take0">Take top</button><button id="take1">Take bottom</button><button id="take2">Two as one</button></div>
+<div class="chips"><button id="undo1" class="plain">Undo</button><button id="reset1" class="plain">Start over</button></div></div>
+</div>
+</div>
+<div id="code" hidden>
+<div class="controls"><h2 id="codeTitle"></h2><span id="runtime" class="small"></span></div>
+<p id="codeBrief"></p>
+<div id="edit"></div>
+<div class="controls bar"><div class="chips"><button class="primary" id="run">▶ Run tests</button><button id="stop" hidden>Stop</button><button id="restart" hidden>Restart Blood</button><button class="plain" id="undoEdit">Undo edit</button></div><button class="plain" id="starter">Restore starter</button></div>
+<details class="in" id="testBox"><summary id="testTitle">Test cases</summary><div id="tests"></div></details>
+<details id="errorBox" hidden class="in"><summary>Compiler message</summary><pre id="errors"></pre></details>
+</div>
+<div id="twist" hidden>
+<div class="eyebrow">A fresh example</div><h2 id="twistTitle"></h2><p id="twistText"></p>
+<div class="board" id="fresh"></div>
+<h3 id="prompt">Which output would you keep?</h3><div id="options"></div>
+</div>
+</div>
+<aside>
+<div class="eyebrow" id="noteLabel">A thought</div>
+<div role="status" aria-live="polite"><h2 id="noteTitle"></h2><p id="note"></p></div>
+<div class="chips" id="helps"><button id="hint">A clue</button><button id="demo">Show me</button></div>
+<div id="extra" hidden></div><details class="in" id="followup" hidden><summary>Compare your prediction</summary><p id="followAnswer"></p></details>
+<div class="push"><button class="next" id="next"></button></div>
+</aside></section>
+<div class="under"><span id="evidence"></span><button class="plain" id="other"></button></div>
+<details class="behind" id="reflect"><summary>Save a note for next time</summary>
+<p>What would help you pick up this puzzle again? Keep a question, a test case, or something you noticed. This stays in your browser.</p>
+<textarea id="journal" aria-label="My private puzzle note" rows="2" maxlength="600" placeholder="The example that changed my mind was…"></textarea>
+<div class="controls"><span id="recorded" role="status" class="small"></span><button class="plain" id="bookmark" aria-pressed="false">Revisit later</button></div></details>
+<details class="behind"><summary>Where does this puzzle lead?</summary><p id="behind"></p></details>
+<footer><span>Second Look &nbsp; / &nbsp; Eight puzzles</span><button class="plain" id="about">About &amp; credits</button></footer>
+</main>
+<dialog id="sheet" aria-labelledby="sheetTitle"><div class="dhead"><h2 id="sheetTitle"></h2><button id="close" aria-label="Close">×</button></div>
+<div class="dbody" id="plan">@@MAP@@</div>
+<div class="dbody" id="credits" hidden>
+<p>These are original Blood puzzles inspired by <i>Functional Programming with OCaml</i>, KC Sivaramakrishnan, IIT Madras, in the supplied 12-module question collection. The course map gives the exercise numbers.</p>
+<p>The interactive boards use JavaScript. Run tests sends your edited function and the example calls to the bundled Blood @@VERSION@@ compiler and standard library via @sigmasd/blood-wasm. CodeMirror provides the editor. The worker and editor are adapted from Blood Notebook 0.3.3. No server or internet connection is needed.</p>
+<p>Use a recent desktop Chrome browser. Both courses share one compiler and may need several hundred megabytes of memory. Stop cancels a long run. Tests cover selected inputs. They do not establish correctness for all inputs.</p>
+<p>Drafts and examples stay in this browser if local storage is available. A different filename or browser can give you separate storage. Notes and revisit markers also stay on this device. Some board moves last only for the current session. No scores or attempts are recorded.</p>
+<button id="clear">Clear notes, saved drafts and examples</button>
+<details class="in"><summary>Software licenses</summary><pre id="puzzle-licenses"></pre></details></div></dialog>

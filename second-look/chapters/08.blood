@@ -1,0 +1,21 @@
+fn tickets(order: [i64]) -> i64 {
+    let free = true
+    let phase: Vec<i64> = [0, 0]
+    let saw_free: Vec<bool> = [false, false]
+    let issued = 0i64
+    for clerk in order {
+        let i = if clerk == 0 { 0u64 } else { 1u64 }
+        if phase[i] == 0 {
+            saw_free[i] = free
+        } else if phase[i] == 1 {
+            if saw_free[i] && free {
+                free = false
+                issued += 1
+            }
+        } else if saw_free[i] {
+            free = false
+        }
+        phase[i] += 1
+    }
+    issued
+}

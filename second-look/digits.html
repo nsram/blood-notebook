@@ -1,0 +1,12 @@
+<div id="digits" hidden>
+<h2>Build the number backwards.</h2>
+<p>Take the rightmost digit each time. You can add it to your total or put it on the end. Which move keeps the digits in the right places?</p>
+<div class="chips samples"><label for="number">Try a number</label><input id="number" type="text" inputmode="numeric" maxlength="6" value="120" aria-describedby="range"><button id="loadNumber">Use it</button><button id="newNumber" class="plain">Another example</button></div>
+<div id="range" class="small">Use a whole number from 0 to 999999.</div>
+<div class="board">
+<div class="row"><span>Left to use</span><div class="tiles" id="remaining"></div></div>
+<div class="row"><span>Built so far</span><div class="tiles" id="built"></div></div>
+<div class="row"><span>Last move</span><div id="math"></div></div>
+</div>
+<div class="controls"><div class="chips"><button id="sum">Add</button><button id="append">Append</button></div><div class="chips"><button class="plain" id="undo2">Undo</button><button class="plain" id="reset2">Start over</button></div></div>
+</div>

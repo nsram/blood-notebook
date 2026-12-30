@@ -1,0 +1,12 @@
+enum Entry { Empty, File(i64, bool), Folder(Entry, Entry) }
+// %%
+fn first(t: Entry) -> i64 {
+    match t {
+        .Empty => 0,
+        .File(id, hit) => if hit { id } else { 0 },
+        .Folder(left, right) => {
+            let found = first(left)
+            if found != 0 { found } else { first(right) }
+        }
+    }
+}

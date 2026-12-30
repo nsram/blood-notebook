@@ -1,0 +1,20 @@
+fn count(n: u64, k: u64, width: u64, mut cache: Vec<i64>) -> i64 {
+    let key = n * width + k
+    if cache[key] != 0 { return cache[key] }
+    let ways = if k == 0 || k == n {
+        1i64
+    } else {
+        let yes = count(n - 1, k - 1, width, mut cache)
+        let no = count(n - 1, k, width, mut cache)
+        yes + no
+    }
+    cache[key] = ways
+    ways
+}
+// %%
+fn choose(n: u64, k: u64) -> i64 {
+    if k > n { return 0 }
+    let memo: Vec<i64> = []
+    for i in 0..((n + 1) * (k + 1)) { memo.push(0) }
+    count(n, k, k + 1, mut memo)
+}
