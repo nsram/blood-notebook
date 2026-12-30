@@ -6,8 +6,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; worker-src blob:; img-src data: blob:; font-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Blood Notebook</title>
 <link rel="icon" href="@@ICON@@">
-<style>@@CSS@@</style>
+<style>@@COMMON@@</style>
+<style id="book-theme">@@CSS@@</style>
+<style id="puzzle-theme" media="not all">@@PUZZLECSS@@</style>
 </head><body>
+<div id="book-view">
 <header class="topbar"><div class="topbar-inner">
 <div class="brand"><img src="@@ICON@@" alt="" width="34" height="38">Blood Notebook</div>
 <button class="compact" id="mobile-menu" aria-expanded="false">Modules</button>
@@ -31,7 +34,7 @@
 <main>
 <div class="eyebrow"><span id="context"></span><div class="notebook-meta"><span id="notebook-source"></span><span id="save-state">Saved locally</span></div></div>
 <div class="title-row"><label class="sr-only" for="notebook-title">Notebook title</label><input id="notebook-title" value="Blood Notebook" autocomplete="off"></div>
-<div id="intro"></div><div id="history"></div>
+<div id="intro"></div><nav class="companions" id="related-puzzles" aria-label="Related puzzles"></nav><div id="history"></div>
 <div class="session-note"><span><kbd>Shift</kbd> + <kbd>Enter</kbd> to run and advance</span><button id="restore">Reset lesson</button></div>
 <div id="runtime-message" class="runtime-message" role="alert"></div>
 <div id="cells"></div>
@@ -71,6 +74,8 @@
 <p><a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">Blood</a> by Anomaly. Browser port by <a href="https://github.com/sigmaSd/blood-repl" target="_blank" rel="noopener">sigmaSd</a>. CodeMirror 5.65.18 provides the editor. No external assets or accounts required.</p>
 <details><summary>License notices</summary><pre id="licenses">@@LICENSES@@</pre></details>
 </dialog>
+</div>
+<div id="puzzle-view" hidden>@@PUZZLES@@</div>
 <script id="embedded-notebook" type="application/json">@@INITIAL@@</script>
 <script id="core-examples" type="application/json">@@LESSONS@@</script>
 <script id="worker-src" type="text/plain">@@WORKER@@</script>
@@ -78,5 +83,7 @@
 <script id="stdlib" type="text/plain">@@STD@@</script>
 <script>@@EDITOR@@</script>
 <script>@@ENGINE@@</script>
-<script>@@APP@@</script>
+<script>@@ROUTER@@
+@@APP@@
+@@PUZZLEAPP@@</script>
 </body></html>

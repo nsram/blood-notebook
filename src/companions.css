@@ -1,0 +1,7 @@
+#book-view[hidden],#puzzle-view[hidden]{display:none!important}
+.companions{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;font:14px/1.55 system-ui,sans-serif;margin:12px 0}
+.companions strong{color:var(--muted);font-size:13px;font-weight:600}
+.companions a{font-weight:550;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;color:var(--accent,var(--pine))}
+.companions a:hover,.companions a:focus{text-decoration-thickness:2px}
+#related-notes{margin:-9px 0 18px}
+@media(max-width:700px){#related-notes{margin:0 0 12px}.companions{gap:5px 11px;font-size:13px}}

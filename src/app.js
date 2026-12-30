@@ -309,7 +309,7 @@
   window.addEventListener('blood-state',updateControls);
   window.addEventListener('blood-error',event=>message(event.detail.message,true));
   window.addEventListener('pagehide',autosave);
-  document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='s'){event.preventDefault();save(event.shiftKey);}});
+  document.addEventListener('keydown',event=>{if(!$('book-view').hidden&&(event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='s'){event.preventDefault();save(event.shiftKey);}});
   render();
   window.notebookApp={run,save,exportHTML,setNotebook,addCell,get notebook(){return notebook;},get outputs(){return Array.from(outputs.entries());},setSource(id,source){const cell=notebook.cells.find(c=>c.id===id);if(!cell)return;if(editors.has(id))editors.get(id).setValue(source);else{cell.source=source;changed();render();}}};
   window.initialization=engine.start();

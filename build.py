@@ -1,7 +1,10 @@
 """Build the offline notebook from the bundled components. Python 3.9+."""
 from pathlib import Path
-import json,base64,re,html,os
+import json,base64,re,html,os,sys
 os.chdir(Path(__file__).resolve().parent)
+sys.path.insert(0, str(Path('second-look').resolve()))
+from bundle import assemble
+puzzle_body,puzzle_css,puzzle_app=assemble()
 def read(p):return Path(p).read_text(encoding='utf8')
 def src(p):return read('src/'+p)
 def dump(d):return json.dumps(d,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
@@ -25,7 +28,8 @@ def bundle(*files):return '\n'.join(re.sub('^import .*?;$','',read(v/'dist'/f),f
 worker=src('worker.js').replace('/*ENGINE*/',bundle('compiler.js','download.js','core.js'))
 app=src('app.js').replace('/*MARKDOWN*/',src('markdown.js')).replace('/*COURSE*/',src('course.js'))
 licenses=['vendor/LICENSE',v/'LICENSE',*sorted((v/'blood-licenses').iterdir()),'licenses/Scala-upstream.txt']
-parts=dict(LEAN=html.escape(read('examples/Booking.lean')),CSS=src('notebook.css')+read('vendor/lib/codemirror.css')+src('theme.css'),
+parts=dict(LEAN=html.escape(read('examples/Booking.lean')),CSS=src('notebook.css')+src('theme.css'),COMMON=read('vendor/lib/codemirror.css')+src('companions.css'),
+ PUZZLES=puzzle_body.replace('@@VERSION@@',version),PUZZLECSS=puzzle_css,ROUTER=src('companions.js'),PUZZLEAPP=puzzle_app.replace('Blood 0.0.25','Blood '+version),
  ICON='data:image/svg+xml;base64,'+b64(src('icon.svg').encode()),INITIAL=dump(lessons[0]),LESSONS=dump(lessons),VERSION=version,
  EDITOR=read('vendor/lib/codemirror.js')+'\n'+read('vendor/addon/edit/matchbrackets.js')+'\n'+src('mode.js'),
  ENGINE=src('engine.js'),WORKER=worker,APP=app,WASM=pack('wasm'),STD=pack('std'),

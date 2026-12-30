@@ -46,6 +46,7 @@
     $('courseprogress').textContent=passes+' of '+examples.length+' practices passed';$('courseprogress').append(track);
   }
   function installCourse(){
+    companions.registerBook({open:go,current:()=>notebook.module,save:autosave});
     $('lean-save').onclick=()=>download($('lean-source').textContent,'Booking.lean','text/plain');
     $('lean-copy').onclick=async()=>{
       try{await navigator.clipboard.writeText($('lean-source').textContent);$('lean-msg').textContent='Proof copied.'}
@@ -57,6 +58,7 @@
     document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
   }
   function courseHeader(){
+    companions.sync('module',notebook.module);
     const m=lesson(notebook.module);
     showHistory(m?.history);
     $('lean-lab').hidden=m?.module!==9;

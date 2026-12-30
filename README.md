@@ -1,18 +1,24 @@
 # Blood Notebook
 
-**Course 0.3.3 · 29 December 2026 · Blood 0.0.25 · 9 modules · 51 runnable examples**
+**Course 0.3.3 · 29 December 2026 · Blood 0.0.25 · 9 modules · 51 runnable examples · 8 Second Look puzzles**
 
 Open **index.html** from your computer in a recent desktop Chrome. You can disconnect from the internet before the first launch. Everything needed to run the course is in that file, including the compiler, standard library, editor and lessons. No local server, installed Blood toolchain or account is required. Allow a few seconds for the Run buttons to become available. The browser compiler uses several hundred megabytes of memory, so use one tab.
 
+## Explore both courses
+
+[Blood Notebook](https://nsram.github.io/blood-notebook/) teaches the language. [Second Look](https://nsram.github.io/blood-notebook/second-look/) offers eight interactive algorithm puzzles. Each lesson lists related puzzles, and each puzzle links back to relevant lessons. Use the course map to jump to any puzzle. Hints and worked repairs are available from the start.
+
+Share a specific destination with a link such as [Pattern matching](https://nsram.github.io/blood-notebook/#module-05) or [The tree with two answers](https://nsram.github.io/blood-notebook/#puzzle-04). Both views use the same WebAssembly worker, standard library and editor. Download the root `index.html` for offline use. The small page at `second-look/index.html` only forwards visitors to the puzzle view.
+
 ## Publish on GitHub Pages
 
-1. Extract the ZIP. Put the **contents** of the extracted `blood-notebook` directory at the repository root. Include hidden files such as `.nojekyll` and `.github/`. If replacing an earlier checkout, remove the obsolete generated `Blood-Notebook.html` from Git.
+1. Keep the root `index.html`, the `second-look/` directory and the existing `.nojekyll` file in the repository. If replacing an earlier checkout, remove the obsolete generated `Blood-Notebook.html` from Git.
 2. Commit the files and push to `main` using Git or GitHub Desktop. The entry file exceeds GitHub’s browser upload limit.
 3. Under **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/(root)**, then save. Once deployed, open the project URL ending in `/blood-notebook/`.
 
 The site is static. GitHub Pages serves `index.html` directly, with no build step. The included compatibility workflow only runs checks. After changing lessons or source code, run `python3 build.py` and commit the regenerated `index.html` alongside those edits. For a standalone download you can rename a copy to `Blood-Notebook.html`. Renaming a local file can change which saved drafts your browser can access, so export important edits first.
 
-The single HTML file is 49.45 MB (47.16 MiB) in this release. The compiler and standard library are gzip-compressed by the upstream project. Embedding them in an HTML-safe Base85 alphabet saves about 3.25 MB compared with Base64. Browsers only need the HTML to run the notebook.
+The single HTML file is 49.57 MB (47.28 MiB) in this release. The compiler and standard library are gzip-compressed by the upstream project. Embedding them in an HTML-safe Base85 alphabet saves about 3.25 MB compared with Base64. Browsers only need the HTML to run the notebook.
 
 ## Try this first
 
@@ -72,7 +78,7 @@ Extract the archive, open a terminal in the `blood-notebook` directory and use P
 python3 build.py
 ```
 
-This replaces the generated HTML in that directory. Edit the JSON files under `lessons/` or the HTML, CSS and JavaScript under `src/` before rebuilding. Keep module and cell IDs stable to preserve the connection to saved drafts. If changing lesson counts, update the count check in `build.py` and review the test record. The original compressed Blood compiler assets are included, so rebuilding the page needs no download. Recompiling the compiler itself is a separate upstream process.
+This replaces the generated HTML in that directory. Edit the JSON files under `lessons/` or the HTML, CSS and JavaScript under `src/` before rebuilding. Edit the puzzle sources under `second-look/` and the shared lesson links in `src/companions.js`. The same root build generates both views. Keep module and cell IDs stable to preserve the connection to saved drafts. If changing lesson counts, update the count check in `build.py` and review the test record. The original compressed Blood compiler assets are included, so rebuilding the page needs no download. Recompiling the compiler itself is a separate upstream process.
 
 ## Test the course
 
@@ -87,6 +93,8 @@ python3 -m playwright install chromium
 python3 tests/pages.py
 python3 tests/browser.py
 python3 tests/history.py
+python3 tests/companions.py
+python3 second-look/test.py
 ```
 
 The payload test compares decoded bytes with the vendored runtime. The Pages test starts a temporary loopback server, opens the project root, disconnects and runs the first cell.
