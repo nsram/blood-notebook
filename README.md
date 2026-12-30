@@ -8,6 +8,8 @@ Open **index.html** from your computer in a recent desktop Chrome. You can disco
 
 [Blood Notebook](https://nsram.github.io/blood-notebook/) teaches the language. [Second Look](https://nsram.github.io/blood-notebook/second-look/) offers eight interactive algorithm puzzles. Each lesson lists related puzzles, and each puzzle links back to relevant lessons. Use the course map to jump to any puzzle. Hints and worked repairs are available from the start.
 
+[Thinking in Blood](https://nsram.github.io/thinking-in-blood/) is the illustrated companion book, available as HTML and PDF.
+
 Share a specific destination with a link such as [Pattern matching](https://nsram.github.io/blood-notebook/#module-05) or [The tree with two answers](https://nsram.github.io/blood-notebook/#puzzle-04). Both views use the same WebAssembly worker, standard library and editor. Download the root `index.html` for offline use. The small page at `second-look/index.html` only forwards visitors to the puzzle view.
 
 ## Publish on GitHub Pages

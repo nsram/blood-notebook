@@ -143,3 +143,12 @@ dialog::backdrop{background:#16382a87}
 .try button{transition:none}
 @media(max-width:930px){.mast{flex-wrap:wrap;gap:7px;padding:10px 0}.pair{order:3;width:100%}.pair button{flex:1;padding:7px 3px}}
 @media(max-width:540px){.pair button{line-height:1.2;font-size:12px}.pair span{display:block;margin:0 0 4px}.samples{gap:6px}.samples label{font-size:13px}.samples #newNumber{padding:2px 0;min-height:30px}.hero h1{font-size:clamp(26px,6.9vw,35px)}#digits .row>span{min-width:72px}#digits .tile{width:25px}#math{font-size:13px}}
+
+.mast-links{display:flex;align-items:center;gap:6px;flex-shrink:0;white-space:nowrap}
+.mast .companion-book{display:inline-flex;align-items:center;min-height:40px;padding:6px;border:1px solid transparent;border-radius:9px;color:var(--pine);font-size:14px;font-weight:640;text-decoration:none}
+.mast .companion-book:hover{background:#e5f2e8;color:var(--rasp);text-decoration:underline}
+.mast .companion-book:focus-visible{outline:3px solid #bd7151;outline-offset:3px}
+@media(max-width:540px){
+  .mast-links{flex-wrap:wrap;justify-content:flex-end;gap:0 4px}
+  .mast .companion-book{min-height:32px;font-size:13px;padding:4px}
+}
